@@ -1,0 +1,2923 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vibecoding神轉化：Google Apps Script網站上架實戰教學系統</title>
+  
+  <!-- Font Awesome 圖示庫 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      /* 預設明亮模式 (Light Mode) */
+      --bg-color: #f8fafc;
+      --bg-dark: #f8fafc;
+      --bg-card: rgba(255, 255, 255, 0.95);
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --text-sub: #334155;
+      --accent-cyan: #0284c7;
+      --accent-pink: #db2777;
+      --accent-purple: #7c3aed;
+      --prompt-bg: #0b1120;
+      --prompt-border: #38bdf8;
+      --glass-border: rgba(203, 213, 225, 0.85);
+      --header-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.98) 0%, rgba(241, 245, 249, 0.9) 100%);
+      --header-border: rgba(2, 132, 199, 0.18);
+      --card-shadow: 0 10px 30px rgba(0, 0, 0, 0.06);
+      --table-bg: #ffffff;
+      --table-header-bg: linear-gradient(90deg, #f1f5f9 0%, #e2e8f0 100%);
+      --table-header-color: #0369a1;
+      --table-border: rgba(226, 232, 240, 0.9);
+      --table-text: #334155;
+      --table-hover: rgba(2, 132, 199, 0.04);
+      --alert-bg: linear-gradient(90deg, #fdf2f8 0%, #ffffff 100%);
+      --footer-bg: #f1f5f9;
+      --footer-border: #e2e8f0;
+      --prompt-block-bg: #ffffff;
+      --prompt-block-border: rgba(203, 213, 225, 0.9);
+      --prompt-block-header-bg: #f8fafc;
+      --prompt-block-header-border: #e2e8f0;
+      --prompt-block-title-color: #0f172a;
+      --prompt-explanation-bg: linear-gradient(90deg, rgba(2, 132, 199, 0.06) 0%, rgba(248, 250, 252, 0.8) 100%);
+      --prompt-explanation-text: #334155;
+      --prompt-explanation-strong: #0284c7;
+      --btn-path-bg: rgba(241, 245, 249, 0.9);
+      --btn-path-text: #475569;
+      --btn-chunk-bg: linear-gradient(135deg, rgba(2, 132, 199, 0.08), rgba(124, 58, 237, 0.08));
+      --btn-chunk-border: rgba(2, 132, 199, 0.4);
+      --btn-chunk-color: #0369a1;
+      --btn-all-bg: linear-gradient(135deg, rgba(2, 132, 199, 0.1), rgba(124, 58, 237, 0.1));
+      --btn-all-border: rgba(2, 132, 199, 0.4);
+      --btn-all-color: #0284c7;
+      --slide-bg: rgba(255, 255, 255, 0.98);
+      --slide-shadow: 0 15px 40px rgba(0, 0, 0, 0.12);
+      --presentation-ctrl-bg: rgba(255, 255, 255, 0.94);
+      --presentation-ctrl-text: #0f172a;
+      --presentation-ctrl-btn-bg: #f1f5f9;
+      --presentation-ctrl-btn-border: #cbd5e1;
+    }
+
+    body.dark-mode {
+      /* 暗黑模式 (Dark Mode) */
+      --bg-color: #040814;
+      --bg-dark: #040814;
+      --bg-card: rgba(15, 23, 42, 0.7);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --text-sub: #cbd5e1;
+      --accent-cyan: #00f3ff;
+      --accent-pink: #ff007f;
+      --accent-purple: #b026ff;
+      --prompt-bg: #070d1e;
+      --prompt-border: #1d4ed8;
+      --glass-border: rgba(56, 189, 248, 0.15);
+      --header-bg: linear-gradient(180deg, rgba(15, 23, 42, 0.9) 0%, rgba(4, 8, 20, 0) 100%);
+      --header-border: rgba(0, 243, 255, 0.1);
+      --card-shadow: 0 15px 45px rgba(0, 0, 0, 0.4);
+      --table-bg: rgba(15, 23, 42, 0.6);
+      --table-header-bg: linear-gradient(90deg, rgba(30, 41, 59, 0.9) 0%, rgba(15, 23, 42, 0.9) 100%);
+      --table-header-color: var(--accent-cyan);
+      --table-border: rgba(56, 189, 248, 0.1);
+      --table-text: #cbd5e1;
+      --table-hover: rgba(56, 189, 248, 0.05);
+      --alert-bg: linear-gradient(90deg, rgba(30, 41, 59, 0.5) 0%, rgba(15, 23, 42, 0.2) 100%);
+      --footer-bg: #020409;
+      --footer-border: #111827;
+      --prompt-block-bg: rgba(15, 23, 42, 0.75);
+      --prompt-block-border: rgba(56, 189, 248, 0.22);
+      --prompt-block-header-bg: rgba(30, 41, 59, 0.7);
+      --prompt-block-header-border: rgba(255, 255, 255, 0.08);
+      --prompt-block-title-color: #e0f2fe;
+      --prompt-explanation-bg: linear-gradient(90deg, rgba(56, 189, 248, 0.08) 0%, rgba(15, 23, 42, 0.4) 100%);
+      --prompt-explanation-text: #cbd5e1;
+      --prompt-explanation-strong: #38bdf8;
+      --btn-path-bg: rgba(30, 41, 59, 0.4);
+      --btn-path-text: #cbd5e1;
+      --btn-chunk-bg: linear-gradient(135deg, rgba(0, 243, 255, 0.14), rgba(176, 38, 255, 0.14));
+      --btn-chunk-border: rgba(0, 243, 255, 0.45);
+      --btn-chunk-color: #7dd3fc;
+      --btn-all-bg: linear-gradient(135deg, rgba(0, 243, 255, 0.12), rgba(176, 38, 255, 0.12));
+      --btn-all-border: rgba(0, 243, 255, 0.35);
+      --btn-all-color: var(--accent-cyan);
+      --slide-bg: rgba(15, 23, 42, 0.85);
+      --slide-shadow: 0 0 35px rgba(0, 243, 255, 0.2);
+      --presentation-ctrl-bg: rgba(4, 8, 20, 0.85);
+      --presentation-ctrl-text: var(--text-main);
+      --presentation-ctrl-btn-bg: rgba(15, 23, 42, 0.6);
+      --presentation-ctrl-btn-border: var(--glass-border);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Noto Sans TC', sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      align-items: center;
+      line-height: 1.8;
+      position: relative;
+      overflow-x: hidden;
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    /* 動態科技粒子背景畫布 */
+    #tech-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: -2;
+      pointer-events: none;
+    }
+
+    /* 頂部流光邊框 */
+    .rainbow-bar {
+      width: 100%;
+      height: 5px;
+      background: linear-gradient(90deg, var(--accent-cyan), var(--accent-purple), var(--accent-pink), var(--accent-cyan));
+      background-size: 300% auto;
+      animation: flowLight 6s linear infinite;
+    }
+
+    @keyframes flowLight {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 300% 50%; }
+    }
+
+    /* 頂部區塊 */
+    .header {
+      width: 100%;
+      text-align: center;
+      padding: 70px 20px 45px;
+      background: var(--header-bg);
+      border-bottom: 1px solid var(--header-border);
+      position: relative;
+      transition: background 0.3s ease, border-color 0.3s ease;
+    }
+
+    .header-title {
+      font-size: 2.3rem;
+      font-weight: 900;
+      background: linear-gradient(135deg, var(--accent-cyan) 10%, var(--accent-purple) 50%, var(--accent-pink) 90%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 20px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 15px;
+      filter: drop-shadow(0 0 30px rgba(176, 38, 255, 0.2));
+    }
+
+    .header-subtitle {
+      font-size: 1.1rem;
+      color: var(--text-muted);
+      max-width: 850px;
+      margin: 0 auto;
+    }
+
+    /* 分享人資訊樣式 */
+    .presenter {
+      font-size: 1.05rem;
+      margin-top: 25px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 15px;
+      color: var(--text-sub);
+    }
+    .presenter i { margin-right: 4px; color: #f59e0b; }
+    body.dark-mode .presenter i { color: #ffd700; }
+    .presenter-link {
+      color: #b45309;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      transition: all 0.3s ease;
+      background: rgba(245, 158, 11, 0.12);
+      padding: 4px 14px;
+      border-radius: 20px;
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      font-weight: 600;
+    }
+    .presenter-link:hover {
+      background: rgba(245, 158, 11, 0.25);
+      border-color: #d97706;
+      transform: translateY(-2px);
+    }
+    body.dark-mode .presenter-link {
+      color: #ffd700;
+      background: rgba(255, 215, 0, 0.1);
+      border-color: rgba(255, 215, 0, 0.2);
+    }
+    body.dark-mode .presenter-link:hover {
+      background: rgba(255, 215, 0, 0.2);
+      border-color: #ffd700;
+      text-shadow: 0 0 8px #ffd700;
+    }
+    .presenter-separator {
+      opacity: 0.5;
+      color: var(--text-muted);
+    }
+
+    /* 頂部操作按鈕群組 (簡報模式與明暗主題) */
+    .header-action-btns {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 15px;
+      margin-top: 25px;
+      flex-wrap: wrap;
+    }
+
+    #toggle-mode-btn {
+      background: rgba(2, 132, 199, 0.08);
+      color: var(--accent-cyan);
+      border: 2px solid var(--accent-cyan);
+      padding: 10px 24px;
+      font-size: 1rem;
+      font-weight: 700;
+      border-radius: 25px;
+      cursor: pointer;
+      transition: all 0.2s ease-in-out;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    #toggle-mode-btn:hover {
+      background-color: var(--accent-cyan);
+      color: #ffffff;
+      box-shadow: 0 0 15px rgba(2, 132, 199, 0.35);
+      transform: scale(1.05);
+    }
+    body.dark-mode #toggle-mode-btn {
+      background: transparent;
+      text-shadow: 0 0 3px var(--accent-cyan);
+    }
+    body.dark-mode #toggle-mode-btn:hover {
+      background-color: rgba(0, 243, 255, 0.15);
+      color: var(--accent-cyan);
+      box-shadow: 0 0 15px var(--accent-cyan);
+    }
+
+    .theme-toggle-btn {
+      background: rgba(124, 58, 237, 0.08);
+      color: var(--accent-purple);
+      border: 2px solid var(--accent-purple);
+      padding: 10px 22px;
+      font-size: 1rem;
+      font-weight: 700;
+      border-radius: 25px;
+      cursor: pointer;
+      transition: all 0.2s ease-in-out;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .theme-toggle-btn:hover {
+      background-color: var(--accent-purple);
+      color: #ffffff;
+      box-shadow: 0 0 15px rgba(124, 58, 237, 0.35);
+      transform: scale(1.05);
+    }
+    body.dark-mode .theme-toggle-btn {
+      background: transparent;
+      text-shadow: 0 0 3px var(--accent-purple);
+    }
+    body.dark-mode .theme-toggle-btn:hover {
+      background-color: rgba(176, 38, 255, 0.15);
+      color: var(--accent-purple);
+      box-shadow: 0 0 15px var(--accent-purple);
+    }
+
+    /* 懸浮全域明暗切換鈕 */
+    .theme-toggle-floating {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: var(--bg-card);
+      border: 1px solid var(--glass-border);
+      color: var(--text-main);
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.12);
+      cursor: pointer;
+      z-index: 2005;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.15rem;
+      transition: all 0.25s ease;
+      backdrop-filter: blur(10px);
+    }
+    .theme-toggle-floating:hover {
+      transform: scale(1.1) rotate(15deg);
+      border-color: var(--accent-cyan);
+      color: var(--accent-cyan);
+      box-shadow: 0 0 15px rgba(2, 132, 199, 0.3);
+    }
+
+    /* 教學主體容器 */
+    .tutorial-container {
+      width: 100%;
+      max-width: 960px;
+      padding: 40px 20px;
+      flex: 1;
+      z-index: 1;
+    }
+
+    /* 平臺比較區塊 */
+    .comparison-section {
+      margin-bottom: 50px;
+    }
+
+    .section-headline {
+      font-size: 1.5rem;
+      font-weight: 900;
+      margin-bottom: 25px;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-left: 4px solid var(--accent-cyan);
+      padding-left: 15px;
+    }
+
+    .comparison-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 25px;
+    }
+
+    .comparison-grid.three-cols {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    @media (max-width: 992px) {
+      .comparison-grid.three-cols {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .compare-card {
+      background: var(--bg-card);
+      border: 1px solid var(--glass-border);
+      border-radius: 20px;
+      padding: 25px 28px;
+      backdrop-filter: blur(16px);
+      box-shadow: var(--card-shadow);
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.3s, border-color 0.3s, box-shadow 0.3s;
+    }
+
+    .compare-card:hover {
+      transform: translateY(-3px);
+    }
+
+    .compare-card.type-sites {
+      border-left: 4px solid #3b82f6;
+    }
+    .compare-card.type-gas {
+      border-left: 4px solid var(--accent-pink);
+      box-shadow: 0 10px 30px rgba(219, 39, 119, 0.12);
+      background: linear-gradient(180deg, rgba(219, 39, 119, 0.05) 0%, var(--bg-card) 100%);
+    }
+    body.dark-mode .compare-card.type-gas {
+      box-shadow: 0 10px 30px rgba(255, 0, 127, 0.15);
+      background: linear-gradient(180deg, rgba(255, 0, 127, 0.05) 0%, var(--bg-card) 100%);
+    }
+    .compare-card.type-github {
+      border-left: 4px solid #8b5cf6;
+      background: linear-gradient(180deg, rgba(139, 92, 246, 0.05) 0%, var(--bg-card) 100%);
+    }
+
+    .compare-badge {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 900;
+      padding: 3px 10px;
+      border-radius: 12px;
+      margin-bottom: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .badge-gas {
+      background: rgba(219, 39, 119, 0.15);
+      color: var(--accent-pink);
+      border: 1px solid rgba(219, 39, 119, 0.35);
+    }
+    .badge-sites {
+      background: rgba(59, 130, 246, 0.15);
+      color: #2563eb;
+      border: 1px solid rgba(59, 130, 246, 0.35);
+    }
+    body.dark-mode .badge-sites {
+      color: #60a5fa;
+    }
+    .badge-github {
+      background: rgba(139, 92, 246, 0.15);
+      color: #7c3aed;
+      border: 1px solid rgba(139, 92, 246, 0.35);
+    }
+    body.dark-mode .badge-github {
+      color: #c084fc;
+    }
+
+    .compare-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-bottom: 15px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .compare-title i {
+      font-size: 1.4rem;
+    }
+
+    .type-sites .compare-title { color: #2563eb; }
+    body.dark-mode .type-sites .compare-title { color: #60a5fa; }
+    .type-gas .compare-title { color: var(--accent-pink); }
+    .type-github .compare-title { color: #7c3aed; }
+    body.dark-mode .type-github .compare-title { color: #c084fc; }
+
+    .compare-list {
+      list-style-type: none;
+      color: var(--text-sub);
+      font-size: 0.95rem;
+    }
+
+    .compare-list li {
+      margin-bottom: 12px;
+      position: relative;
+      padding-left: 24px;
+      line-height: 1.6;
+    }
+
+    .compare-list li i {
+      position: absolute;
+      left: 0;
+      top: 5px;
+      font-size: 0.9rem;
+    }
+
+    .type-sites .compare-list li i { color: #3b82f6; }
+    .type-gas .compare-list li i { color: var(--accent-pink); }
+    .type-github .compare-list li i { color: #8b5cf6; }
+
+    /* 現代數據表格 (支援明暗主題) */
+    .table-container {
+      width: 100%;
+      overflow-x: auto;
+      margin: 20px 0;
+      border-radius: 16px;
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--card-shadow);
+      background: var(--table-bg);
+    }
+
+    .modern-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.95rem;
+      background: var(--table-bg);
+      backdrop-filter: blur(10px);
+    }
+
+    .modern-table th {
+      background: var(--table-header-bg);
+      color: var(--table-header-color);
+      padding: 14px 18px;
+      font-weight: 700;
+      border-bottom: 2px solid var(--accent-cyan);
+      white-space: nowrap;
+    }
+
+    .modern-table td {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--table-border);
+      color: var(--table-text);
+      vertical-align: middle;
+    }
+
+    .modern-table tr:hover {
+      background: var(--table-hover);
+    }
+
+    .tag-pill {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 12px;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+    .tag-cyan { background: rgba(2, 132, 199, 0.1); color: #0284c7; border: 1px solid rgba(2, 132, 199, 0.3); }
+    .tag-pink { background: rgba(219, 39, 119, 0.1); color: #db2777; border: 1px solid rgba(219, 39, 119, 0.3); }
+    .tag-purple { background: rgba(124, 58, 237, 0.1); color: #7c3aed; border: 1px solid rgba(124, 58, 237, 0.3); }
+    .tag-gold { background: rgba(217, 119, 6, 0.12); color: #b45309; border: 1px solid rgba(217, 119, 6, 0.35); }
+
+    body.dark-mode .tag-cyan { background: rgba(0, 243, 255, 0.15); color: var(--accent-cyan); border: 1px solid rgba(0, 243, 255, 0.3); }
+    body.dark-mode .tag-pink { background: rgba(255, 0, 127, 0.15); color: var(--accent-pink); border: 1px solid rgba(255, 0, 127, 0.3); }
+    body.dark-mode .tag-purple { background: rgba(176, 38, 255, 0.15); color: #d8b4fe; border: 1px solid rgba(176, 38, 255, 0.3); }
+    body.dark-mode .tag-gold { background: rgba(255, 215, 0, 0.15); color: #ffd700; border: 1px solid rgba(255, 215, 0, 0.3); }
+
+    /* 工作流導覽膠囊按鈕 */
+    .workflow-tab-bar {
+      display: flex;
+      gap: 15px;
+      margin: 25px 0 35px;
+      border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+      padding-bottom: 12px;
+    }
+
+    .workflow-tab {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 1.1rem;
+      font-weight: 700;
+      padding: 10px 20px;
+      border-radius: 12px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.3s;
+    }
+
+    .workflow-tab.active {
+      color: #ffffff;
+      background: linear-gradient(135deg, rgba(0, 243, 255, 0.2), rgba(176, 38, 255, 0.2));
+      border: 1px solid var(--accent-cyan);
+      box-shadow: 0 0 15px rgba(0, 243, 255, 0.25);
+    }
+
+    /* 步驟卡片 */
+    .step-card {
+      background: var(--bg-card);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(12px);
+      border-radius: 24px;
+      padding: 35px;
+      margin-bottom: 45px;
+      box-shadow: var(--card-shadow);
+      position: relative;
+      overflow: hidden;
+      transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .step-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 20px 50px rgba(2, 132, 199, 0.15);
+      border-color: var(--accent-cyan);
+    }
+    body.dark-mode .step-card:hover {
+      box-shadow: 0 20px 50px rgba(0, 243, 255, 0.15);
+      border-color: rgba(0, 243, 255, 0.4);
+    }
+
+    /* 流動霓虹呼吸燈 */
+    .step-card::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--accent-cyan), var(--accent-pink), transparent);
+    }
+
+    .step-badge {
+      position: absolute;
+      top: 0;
+      right: 0;
+      background: linear-gradient(135deg, var(--accent-pink), var(--accent-purple));
+      color: white;
+      padding: 8px 24px;
+      border-bottom-left-radius: 20px;
+      font-weight: 900;
+      font-size: 0.85rem;
+      letter-spacing: 1px;
+    }
+
+    .step-title {
+      font-size: 1.5rem;
+      color: var(--accent-cyan);
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 700;
+    }
+
+    .step-content p {
+      margin-bottom: 18px;
+      font-size: 1.05rem;
+      color: var(--text-sub);
+    }
+
+    .step-content strong {
+      color: var(--accent-cyan);
+    }
+
+    /* 指令 (Prompt) 容器 */
+    .prompt-wrapper {
+      margin: 25px 0;
+      border-radius: 16px;
+      overflow: hidden;
+      background-color: var(--prompt-bg);
+      border: 1px solid var(--prompt-border);
+      position: relative;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+    }
+
+    .prompt-header {
+      background-color: rgba(30, 41, 59, 0.5);
+      padding: 12px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(59, 130, 246, 0.15);
+    }
+
+    .prompt-title-text {
+      font-weight: 700;
+      color: #93c5fd;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-copy-icon {
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      color: var(--accent-cyan);
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.25s ease;
+      font-size: 1rem;
+    }
+
+    .btn-copy-icon:hover {
+      background: rgba(168, 85, 247, 0.2);
+      border-color: var(--accent-purple);
+      color: #ff007f;
+      transform: scale(1.05);
+    }
+
+    .prompt-body {
+      padding: 24px;
+      font-size: 1rem;
+      color: #e2e8f0;
+      line-height: 1.7;
+      white-space: pre-wrap;
+    }
+
+    /* 結構化分段 Prompt 與解說卡片樣式 */
+    .prompt-block {
+      background: var(--prompt-block-bg);
+      border: 1px solid var(--prompt-block-border);
+      border-radius: 14px;
+      margin-bottom: 22px;
+      overflow: hidden;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+      transition: all 0.3s ease;
+    }
+    .prompt-block:hover {
+      border-color: var(--accent-cyan);
+      box-shadow: 0 6px 20px rgba(2, 132, 199, 0.15);
+    }
+    body.dark-mode .prompt-block:hover {
+      border-color: rgba(0, 243, 255, 0.45);
+      box-shadow: 0 6px 24px rgba(0, 243, 255, 0.12);
+    }
+    .prompt-block-header {
+      background: var(--prompt-block-header-bg);
+      padding: 12px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid var(--prompt-block-header-border);
+    }
+    .prompt-block-title {
+      font-weight: 700;
+      font-size: 0.96rem;
+      color: var(--prompt-block-title-color);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .prompt-block-title i {
+      color: var(--accent-cyan);
+      font-size: 1.05rem;
+    }
+    .btn-copy-chunk {
+      background: var(--btn-chunk-bg);
+      border: 1px solid var(--btn-chunk-border);
+      color: var(--btn-chunk-color);
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.25s ease;
+      white-space: nowrap;
+    }
+    .btn-copy-chunk:hover {
+      background: var(--accent-cyan);
+      border-color: var(--accent-cyan);
+      color: #ffffff;
+      box-shadow: 0 0 12px rgba(2, 132, 199, 0.35);
+      transform: translateY(-1px);
+    }
+    .btn-copy-chunk:active {
+      transform: scale(0.97);
+    }
+    .prompt-explanation {
+      padding: 12px 18px;
+      background: var(--prompt-explanation-bg);
+      border-left: 3px solid var(--accent-cyan);
+      border-bottom: 1px dashed var(--prompt-block-header-border);
+      font-size: 0.88rem;
+      color: var(--prompt-explanation-text);
+      line-height: 1.65;
+    }
+    .prompt-explanation strong {
+      color: var(--prompt-explanation-strong);
+      margin-right: 4px;
+    }
+    .prompt-block-content {
+      padding: 16px 18px;
+      font-family: 'Fira Code', 'Noto Sans TC', monospace;
+      font-size: 0.9rem;
+      color: #f1f5f9;
+      white-space: pre-wrap;
+      line-height: 1.7;
+      background: #0b1120;
+    }
+    .btn-copy-all {
+      background: var(--btn-all-bg);
+      border: 1px solid var(--btn-all-border);
+      color: var(--btn-all-color);
+      padding: 7px 16px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.25s;
+      margin-bottom: 16px;
+    }
+    .btn-copy-all:hover {
+      background: var(--accent-cyan);
+      color: #ffffff;
+      box-shadow: 0 0 14px rgba(2, 132, 199, 0.35);
+      transform: translateY(-1px);
+    }
+
+    /* 指令中的高亮預留位 */
+    .highlight-label {
+      color: var(--accent-pink);
+      font-weight: 700;
+      background: rgba(219, 39, 119, 0.1);
+      padding: 2px 8px;
+      border-radius: 6px;
+      border: 1px solid rgba(219, 39, 119, 0.25);
+    }
+    body.dark-mode .highlight-label {
+      background: rgba(255, 0, 127, 0.1);
+      border: 1px solid rgba(255, 0, 127, 0.2);
+    }
+
+    /* 下級頁面路徑標識 */
+    .path-selector {
+      display: flex;
+      gap: 15px;
+      margin: 20px 0;
+    }
+
+    .btn-path {
+      flex: 1;
+      padding: 15px;
+      border-radius: 14px;
+      border: 1px solid var(--glass-border);
+      background: var(--btn-path-bg);
+      color: var(--btn-path-text);
+      cursor: pointer;
+      font-weight: 700;
+      transition: all 0.3s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .btn-path.active {
+      border-color: var(--accent-cyan);
+      background: rgba(2, 132, 199, 0.12);
+      color: var(--accent-cyan);
+      box-shadow: 0 0 15px rgba(2, 132, 199, 0.2);
+    }
+    body.dark-mode .btn-path.active {
+      background: rgba(0, 243, 255, 0.1);
+      box-shadow: 0 0 15px rgba(0, 243, 255, 0.2);
+    }
+
+    .path-content {
+      display: none;
+    }
+
+    .path-content.active {
+      display: block;
+      animation: fadeIn 0.4s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* 說明框 */
+    .alert-box {
+      background: var(--alert-bg);
+      border: 1px solid var(--glass-border);
+      border-left: 4px solid var(--accent-pink);
+      padding: 20px;
+      border-radius: 0 16px 16px 0;
+      margin: 25px 0;
+      color: var(--text-main);
+      font-size: 1rem;
+    }
+
+    .alert-box i {
+      color: var(--accent-pink);
+      margin-right: 8px;
+    }
+
+    /* 步驟細項引導 */
+    .guide-steps {
+      list-style-type: none;
+      margin: 20px 0;
+    }
+
+    .guide-steps li {
+      position: relative;
+      padding-left: 30px;
+      margin-bottom: 14px;
+      font-size: 1.05rem;
+      color: var(--text-sub);
+    }
+
+    .guide-steps li i {
+      position: absolute;
+      left: 0;
+      top: 5px;
+      color: var(--accent-cyan);
+    }
+
+    /* 範例試算表下載專區樣式 */
+    .sample-download-card {
+      background: var(--bg-card);
+      border: 1px solid var(--glass-border);
+      border-radius: 16px;
+      padding: 22px 24px;
+      margin: 20px 0 30px;
+      box-shadow: var(--card-shadow);
+      border-left: 4px solid #107c41;
+    }
+    .sample-download-header h4 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+    .sample-download-header p {
+      font-size: 0.92rem;
+      color: var(--text-sub);
+      margin-bottom: 16px;
+    }
+    .sample-download-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 15px;
+    }
+    @media (max-width: 640px) {
+      .sample-download-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .btn-download-file {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 18px;
+      background: var(--btn-path-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: 12px;
+      text-decoration: none;
+      color: var(--text-main);
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .btn-download-file:hover {
+      transform: translateY(-2px);
+      border-color: #107c41;
+      background: rgba(16, 124, 65, 0.08);
+      box-shadow: 0 6px 20px rgba(16, 124, 65, 0.18);
+    }
+    .btn-download-file > i:first-child {
+      font-size: 1.6rem;
+      flex-shrink: 0;
+    }
+    .download-text {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      text-align: left;
+    }
+    .download-text .file-name {
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--text-main);
+    }
+    .download-text .file-desc {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+    .download-icon {
+      font-size: 1.1rem;
+      color: var(--accent-cyan);
+      transition: transform 0.2s, color 0.2s;
+    }
+    .btn-download-file:hover .download-icon {
+      transform: translateY(2px);
+      color: #107c41;
+    }
+
+    /* 頁尾 */
+    .site-footer {
+      width: 100%;
+      text-align: center;
+      padding: 60px 20px 40px;
+      background-color: var(--footer-bg);
+      margin-top: auto;
+      border-top: 1px solid var(--footer-border);
+      z-index: 1;
+      transition: background-color 0.3s ease, border-color 0.3s ease;
+    }
+
+    .fb-link-container {
+      margin-bottom: 20px;
+    }
+
+    .fb-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      color: #2563eb;
+      text-decoration: none;
+      font-size: 1.15rem;
+      font-weight: 700;
+      padding: 12px 28px;
+      background-color: rgba(37, 99, 235, 0.08);
+      border-radius: 50px;
+      border: 1px solid rgba(37, 99, 235, 0.25);
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .fb-link:hover {
+      background-color: rgba(37, 99, 235, 0.18);
+      color: #1d4ed8;
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px rgba(37, 99, 235, 0.2);
+    }
+
+    body.dark-mode .fb-link {
+      color: #60a5fa;
+      background-color: rgba(96, 165, 250, 0.05);
+      border: 1px solid rgba(96, 165, 250, 0.15);
+    }
+
+    body.dark-mode .fb-link:hover {
+      background-color: rgba(96, 165, 250, 0.15);
+      color: #93c5fd;
+      box-shadow: 0 10px 25px rgba(96, 165, 250, 0.2);
+    }
+
+    .copyright {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      letter-spacing: 0.5px;
+    }
+
+    /* 吉祥物樣式 (霓虹彩色發光抖動 + 拖曳) - 放大兩倍 */
+    .mascot-container {
+      position: fixed;
+      left: 30px;
+      bottom: 30px;
+      width: 220px;
+      height: 220px;
+      z-index: 9999;
+      cursor: grab;
+      user-select: none;
+      -webkit-user-drag: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      filter: drop-shadow(0 10px 25px rgba(0, 0, 0, 0.45));
+    }
+
+    .mascot-container img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      pointer-events: none;
+    }
+
+    .mascot-container:hover {
+      animation: shake 0.5s infinite, neon-glow 2s infinite linear;
+      cursor: grab;
+    }
+
+    .mascot-container:active {
+      cursor: grabbing;
+    }
+
+    .mascot-fallback {
+      width: 180px;
+      height: 180px;
+      background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+      border-radius: 50%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.5);
+      border: 3px solid var(--accent-cyan);
+      color: var(--text-main);
+    }
+
+    @keyframes shake {
+      0% { transform: translate(0, 0) rotate(0deg); }
+      10% { transform: translate(-2px, -1px) rotate(-1deg); }
+      20% { transform: translate(-1px, 1px) rotate(1deg); }
+      30% { transform: translate(1px, -1px) rotate(0deg); }
+      40% { transform: translate(-1px, 1px) rotate(-1deg); }
+      50% { transform: translate(2px, -1px) rotate(1deg); }
+      60% { transform: translate(-1px, 1px) rotate(0deg); }
+      70% { transform: translate(1px, -1px) rotate(1deg); }
+      80% { transform: translate(-1px, 1px) rotate(-1deg); }
+      90% { transform: translate(1px, -1px) rotate(0deg); }
+      100% { transform: translate(0, 0) rotate(0deg); }
+    }
+
+    @keyframes neon-glow {
+      0% { filter: drop-shadow(0 0 8px #ff007f) drop-shadow(0 0 16px #ff007f); }
+      20% { filter: drop-shadow(0 0 8px #00f0ff) drop-shadow(0 0 16px #00f0ff); }
+      40% { filter: drop-shadow(0 0 8px #ffdd00) drop-shadow(0 0 16px #ffdd00); }
+      60% { filter: drop-shadow(0 0 8px #00ff66) drop-shadow(0 0 16px #00ff66); }
+      80% { filter: drop-shadow(0 0 8px #7b00ff) drop-shadow(0 0 16px #7b00ff); }
+      100% { filter: drop-shadow(0 0 8px #ff007f) drop-shadow(0 0 16px #ff007f); }
+    }
+
+    /* ==================== 簡報模式自訂樣式 ==================== */
+    #presentation-controls {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      background-color: var(--presentation-ctrl-bg);
+      color: var(--presentation-ctrl-text);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 15px 0;
+      z-index: 2000;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.3s, visibility 0.3s, background-color 0.3s ease;
+      backdrop-filter: blur(8px);
+      border-top: 1px solid var(--glass-border);
+    }
+    #presentation-controls button {
+      background: var(--presentation-ctrl-btn-bg);
+      border: 1px solid var(--presentation-ctrl-btn-border);
+      color: var(--presentation-ctrl-text);
+      font-size: 1.1rem;
+      padding: 8px 18px;
+      margin: 0 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    #presentation-controls button:hover:not(:disabled) {
+      background-color: rgba(2, 132, 199, 0.15);
+      border-color: var(--accent-cyan);
+      color: var(--accent-cyan);
+      box-shadow: 0 0 10px rgba(2, 132, 199, 0.25);
+    }
+    body.dark-mode #presentation-controls button:hover:not(:disabled) {
+      background-color: rgba(0, 243, 255, 0.15);
+      box-shadow: 0 0 10px rgba(0, 243, 255, 0.3);
+    }
+    #presentation-controls button:disabled {
+      opacity: 0.3;
+      cursor: not-allowed;
+    }
+    #exit-presentation-btn {
+      position: fixed;
+      top: 25px;
+      right: 35px;
+      width: 44px;
+      height: 44px;
+      background-color: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--glass-border);
+      border-radius: 50%;
+      font-size: 1.3rem;
+      font-weight: 300;
+      cursor: pointer;
+      z-index: 2010;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding-bottom: 2px;
+      box-sizing: border-box;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.3s ease;
+      transform: scale(0.5);
+      box-shadow: var(--card-shadow);
+    }
+    #exit-presentation-btn:hover {
+      background-color: var(--accent-pink);
+      color: #ffffff;
+      border-color: #fff;
+      transform: scale(1.1) rotate(90deg);
+      box-shadow: 0 0 15px var(--accent-pink);
+    }
+    body.presentation-mode {
+      background-color: var(--bg-color);
+      overflow: hidden;
+    }
+    body.presentation-mode .tutorial-container {
+      max-width: 100%;
+      width: 100%;
+      height: 100vh;
+      padding: 0;
+      margin: 0;
+      border: none;
+      border-radius: 0;
+      background-color: transparent;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      box-shadow: none;
+      backdrop-filter: none;
+    }
+    body.presentation-mode .header,
+    body.presentation-mode .site-footer,
+    body.presentation-mode .rainbow-bar,
+    body.presentation-mode #tech-canvas {
+      display: none;
+    }
+    body.presentation-mode::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: var(--bg-color);
+      z-index: -1;
+    }
+    body.presentation-mode #presentation-controls {
+      opacity: 1;
+      visibility: visible;
+    }
+    body.presentation-mode #exit-presentation-btn {
+      opacity: 1;
+      visibility: visible;
+      transform: scale(1);
+    }
+    body.presentation-mode .theme-toggle-floating {
+      top: 25px;
+      right: 90px;
+      z-index: 2010;
+      opacity: 1;
+      visibility: visible;
+    }
+    body.presentation-mode .slide {
+      display: none;
+    }
+    body.presentation-mode .slide.active {
+      display: block;
+      width: 90%;
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 50px;
+      background-color: var(--slide-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: 24px;
+      box-shadow: var(--slide-shadow);
+      box-sizing: border-box;
+      max-height: calc(100vh - 120px);
+      overflow-y: auto;
+      backdrop-filter: blur(20px);
+      transition: background-color 0.3s ease, box-shadow 0.3s ease;
+    }
+    body.presentation-mode .section-headline {
+      font-size: 2.2rem;
+      justify-content: center;
+      border-left: none;
+      padding-left: 0;
+      text-align: center;
+    }
+    body.presentation-mode .step-card {
+      border: none;
+      box-shadow: none;
+      margin-bottom: 0;
+      background: transparent;
+      padding: 0;
+    }
+    body.presentation-mode .step-card::after {
+      display: none;
+    }
+    body.presentation-mode .step-badge {
+      display: none;
+    }
+    body.presentation-mode .step-title {
+      font-size: 2.2rem;
+      justify-content: center;
+    }
+    
+    .title-slide-container {
+      background: linear-gradient(135deg, var(--accent-pink) 0%, var(--accent-purple) 50%, var(--accent-cyan) 100%);
+      color: #ffffff;
+      padding: 6% 8%;
+      border-radius: 20px;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      text-align: left;
+      box-sizing: border-box;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+    }
+    .title-slide-h1 {
+      font-size: 3.2rem;
+      margin: 0 0 15px 0;
+      font-weight: 900;
+      line-height: 1.2;
+      color: #ffffff;
+      text-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+    }
+    .title-slide-subtitle {
+      font-size: 1.8rem;
+      opacity: 0.9;
+      margin: 0;
+      font-weight: 700;
+      color: #ffffff;
+    }
+    .title-slide-separator {
+      border-top: 2px solid rgba(255, 255, 255, 0.2);
+      margin: 30px 0;
+      width: 100%;
+    }
+    .title-slide-presenter {
+      font-size: 1.4rem;
+      opacity: 0.9;
+      font-weight: 500;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 20px;
+      color: #ffffff;
+    }
+    .title-slide-presenter .presenter-link {
+      color: #ffd700;
+      background-color: rgba(255, 215, 0, 0.1);
+      border: 1px solid rgba(255, 215, 0, 0.25);
+    }
+    .title-slide-presenter .presenter-link:hover {
+      color: #ffffff;
+      background-color: var(--bg-dark);
+      border-color: #ffffff;
+    }
+    body:not(.presentation-mode) .title-slide-container {
+      display: none;
+    }
+
+    /* ==================== 響應式設計 (RWD) 強化 ==================== */
+    @media (max-width: 992px) {
+      .header {
+        padding: 50px 20px 35px;
+      }
+      .header-title {
+        font-size: 1.9rem;
+      }
+      .comparison-grid.three-cols {
+        grid-template-columns: 1fr;
+      }
+      .slide.active {
+        width: 95%;
+        padding: 35px 25px;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .header {
+        padding: 40px 15px 30px;
+      }
+      .header-title {
+        font-size: 1.6rem;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .header-subtitle {
+        font-size: 0.95rem;
+      }
+      .presenter {
+        font-size: 0.9rem;
+        gap: 10px;
+      }
+      .tutorial-container {
+        padding: 25px 12px;
+      }
+      .step-card {
+        padding: 24px 16px;
+        border-radius: 18px;
+        margin-bottom: 30px;
+      }
+      .step-badge {
+        font-size: 0.75rem;
+        padding: 5px 16px;
+      }
+      .step-title {
+        font-size: 1.25rem;
+        flex-wrap: wrap;
+      }
+      .path-selector {
+        flex-direction: column;
+        gap: 10px;
+      }
+      .btn-path {
+        padding: 12px 16px;
+        font-size: 0.95rem;
+      }
+      .table-container {
+        border-radius: 12px;
+        margin: 15px 0;
+      }
+      .modern-table th, .modern-table td {
+        padding: 10px 12px;
+        font-size: 0.85rem;
+      }
+      .prompt-wrapper {
+        border-radius: 12px;
+        margin: 18px 0;
+      }
+      .prompt-header {
+        padding: 10px 14px;
+      }
+      .prompt-title-text {
+        font-size: 0.85rem;
+      }
+      .prompt-body {
+        font-size: 0.86rem;
+        padding: 14px;
+        max-height: 360px;
+      }
+      .alert-box {
+        padding: 15px;
+        font-size: 0.92rem;
+        border-radius: 0 12px 12px 0;
+      }
+      .guide-steps li {
+        font-size: 0.95rem;
+        padding-left: 26px;
+      }
+      .prompt-block-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+        padding: 10px 14px;
+      }
+      .btn-copy-chunk {
+        align-self: flex-end;
+        font-size: 0.8rem;
+        padding: 5px 12px;
+      }
+      .prompt-explanation {
+        padding: 10px 14px;
+        font-size: 0.84rem;
+      }
+      .prompt-block-content {
+        padding: 12px 14px;
+        font-size: 0.84rem;
+      }
+      /* 吉祥物在手機端調整尺寸與位置 (放大兩倍) */
+      .mascot-container {
+        width: 130px;
+        height: 130px;
+        bottom: 70px;
+        right: 15px;
+        opacity: 0.9;
+      }
+      /* 簡報模式手機端 */
+      body.presentation-mode .slide.active {
+        width: 96%;
+        padding: 24px 14px;
+        max-height: calc(100vh - 90px);
+        border-radius: 16px;
+      }
+      body.presentation-mode .section-headline,
+      body.presentation-mode .step-title {
+        font-size: 1.35rem;
+      }
+      #presentation-controls {
+        padding: 10px 0;
+      }
+      #presentation-controls button {
+        font-size: 0.9rem;
+        padding: 6px 12px;
+        margin: 0 8px;
+      }
+      #slide-counter {
+        font-size: 0.85rem;
+      }
+      #exit-presentation-btn {
+        top: 12px;
+        right: 12px;
+        width: 36px;
+        height: 36px;
+        font-size: 1.1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 彩虹漸變頂部條 -->
+  <div class="rainbow-bar"></div>
+
+  <!-- 科技背景畫布 -->
+  <canvas id="tech-canvas"></canvas>
+
+  <!-- 頂部區塊 -->
+  <header class="header">
+    <h1 class="header-title">
+      <i class="fa-solid fa-wand-magic-sparkles"></i>
+      Vibecoding神轉化：Google Apps Script網站上架實戰教學系統
+    </h1>
+    <p class="header-subtitle">
+      透過與 <strong>Google Gemini</strong> 的對話式開發，將前端作品改造成擁有實時雲端資料存取的全功能
+    </p>
+    
+    <!-- 分享人資訊 -->
+    <div class="presenter">
+      <span><i class="fa-solid fa-user-astronaut"></i>分享人：新北市立雙溪高中 邱俐瑜老師</span>
+      <span class="presenter-separator">|</span>
+      <a href="https://www.facebook.com/happyliyuchilltiger/" target="_blank" rel="noopener noreferrer" class="presenter-link">
+        <i class="fa-brands fa-facebook"></i>快樂鯉魚秋老虎
+      </a>
+    </div>
+
+    <!-- 功能控制按鈕組 (簡報模式 & 明暗主題切換) -->
+    <div class="header-action-btns">
+      <button id="toggle-mode-btn"><i class="fa-solid fa-display"></i> 切換簡報模式</button>
+      <button id="theme-toggle-btn" class="theme-toggle-btn" title="切換明暗色彩模式">
+        <i class="fa-solid fa-moon"></i> 切換深色模式
+      </button>
+    </div>
+  </header>
+
+  <!-- 教學主要區塊 -->
+  <main class="tutorial-container">
+
+    <!-- 簡報模式首頁幻燈片 -->
+    <div class="slide">
+      <div class="title-slide-container">
+        <h1 class="title-slide-h1">Vibecoding神轉化</h1>
+        <p class="title-slide-subtitle">Google Apps Script網站上架實戰教學系統</p>
+        <div class="title-slide-separator"></div>
+        <div class="title-slide-presenter">
+          <span><i class="fa-solid fa-user-astronaut"></i>分享人：新北市立雙溪高中 邱俐瑜老師</span>
+          <a href="https://www.facebook.com/happyliyuchilltiger/" target="_blank" rel="noopener noreferrer" class="presenter-link">
+            <i class="fa-brands fa-facebook"></i> FB粉專 : 快樂鯉魚秋老虎
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- 平臺抉擇與比較區 (三強對決) -->
+    <section class="comparison-section slide">
+      <h3 class="section-headline"><i class="fa-solid fa-scale-balanced"></i> 平臺發布抉擇：三大平臺全方位對決矩陣</h3>
+      <p style="text-align: center; color: var(--text-muted); margin-bottom: 25px;">
+        在構建網頁時，如何選擇最適合的發布平臺？客觀評估 GitHub Pages、Google 協作平臺與 GAS 的優缺點：
+      </p>
+      <div class="comparison-grid three-cols">
+        <!-- 協作平臺 -->
+        <div class="compare-card type-sites">
+          <span class="compare-badge badge-sites">直接嵌入 HTML 程式碼</span>
+          <div class="compare-title">
+            <i class="fa-solid fa-desktop"></i> Google 協作平臺
+          </div>
+          <ul class="compare-list">
+            <li><i class="fa-solid fa-circle-minus"></i> <strong>無後端執行環境</strong>：嵌入的沙箱 iframe 缺乏 Apps Script 伺服器，無法連線試算表。</li>
+            <li><i class="fa-solid fa-circle-minus"></i> <strong>畫面受限被裁切</strong>：必須手動拉框高度，彈窗與特效無法全螢幕，容易出現雙重滾動條。</li>
+            <li><i class="fa-solid fa-circle-check"></i> <strong>適合靜態微元件</strong>：僅適合貼無資料庫連線的靜態時鐘、倒數計時器。</li>
+          </ul>
+        </div>
+        <!-- GAS (主角) -->
+        <div class="compare-card type-gas">
+          <span class="compare-badge badge-gas"><i class="fa-solid fa-star" style="color: #ffd700;"></i> 本次主角</span>
+          <div class="compare-title">
+            <i class="fa-solid fa-server"></i> GAS 網頁應用程式
+          </div>
+          <ul class="compare-list">
+            <li><i class="fa-solid fa-circle-check"></i> <strong>試算表即資料庫</strong>：前端與 Google Sheets 實時雙向連線，即存即查。</li>
+            <li><i class="fa-solid fa-circle-check"></i> <strong>100% 設計自由度</strong>：支援渲染完整 HTML/CSS/JS，動畫、紙花、音效皆可實現。</li>
+            <li><i class="fa-solid fa-circle-check"></i> <strong>免伺服器與費用</strong>：不需維護主機、免打 Git，搭配 Gemini 輕鬆跨越門檻！</li>
+          </ul>
+        </div>
+        <!-- GitHub Pages -->
+        <div class="compare-card type-github">
+          <span class="compare-badge badge-github">專業客觀對照</span>
+          <div class="compare-title">
+            <i class="fa-brands fa-github"></i> GitHub Pages
+          </div>
+          <ul class="compare-list">
+            <li><i class="fa-solid fa-circle-minus"></i> <strong>無原生後端</strong>：純靜態網站託管，若要串接試算表需處理複雜 CORS 跨域。</li>
+            <li><i class="fa-solid fa-circle-minus"></i> <strong>學習門檻高</strong>：需要熟練 Git 版本控制、Repository 與終端機指令。</li>
+            <li><i class="fa-solid fa-circle-check"></i> <strong>客製網域極佳</strong>：適合工程師架設純靜態部落格或前端框架展示。</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- 深度對照表格 -->
+      <div class="table-container" style="margin-top: 30px;">
+        <table class="modern-table">
+          <thead>
+            <tr>
+              <th>比較維度</th>
+              <th>Google 協作平臺 (直接嵌入 HTML)</th>
+              <th style="color: var(--accent-pink);">GAS 網頁應用程式 (<i class="fa-solid fa-star" style="color: #ffd700;"></i> 主角)</th>
+              <th>GitHub Pages (客觀對照)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>運作本質</strong></td>
+              <td>第三方隔離沙箱 iframe (純前端)</td>
+              <td><span class="tag-pill tag-pink">低門檻全端 Web App (自帶雲端後端)</span></td>
+              <td>純前端靜態主機託管</td>
+            </tr>
+            <tr>
+              <td><strong>資料庫連線</strong></td>
+              <td><i class="fa-solid fa-circle-xmark" style="color: #f87171;"></i> 無後端環境 (無法執行 google.script.run)</td>
+              <td><i class="fa-solid fa-circle-check" style="color: #4ade80;"></i> <span class="tag-pill tag-cyan">Google Sheets 原生雙向連線</span></td>
+              <td><i class="fa-solid fa-circle-xmark" style="color: #f87171;"></i> 無原生後端 (需自架外部 Server)</td>
+            </tr>
+            <tr>
+              <td><strong>UI 介面自由度</strong></td>
+              <td>極低（固定樣式框框）</td>
+              <td><i class="fa-solid fa-circle-check" style="color: #4ade80;"></i> <span class="tag-pill tag-cyan">100% 自由自刻 CSS/JS</span></td>
+              <td><i class="fa-solid fa-circle-check" style="color: #4ade80;"></i> 100% 自由</td>
+            </tr>
+            <tr>
+              <td><strong>跨域限制 (CORS)</strong></td>
+              <td>不適用</td>
+              <td><i class="fa-solid fa-circle-check" style="color: #4ade80;"></i> <span class="tag-pill tag-gold">零跨域問題 (內建通訊)</span></td>
+              <td><i class="fa-solid fa-triangle-exclamation" style="color: #fbbf24;"></i> 串接試算表跨域設定極繁瑣</td>
+            </tr>
+            <tr>
+              <td><strong>學習門檻</strong></td>
+              <td>5 分鐘（零代碼）</td>
+              <td><i class="fa-solid fa-wand-magic-sparkles" style="color: var(--accent-cyan);"></i> <strong>搭配 Gemini 30 分鐘搞定全端</strong></td>
+              <td>需懂 Git、終端機與代碼庫</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 哪些情境要改用 GAS Web App 不能用 Google 協作平臺 -->
+    <section class="step-card slide">
+      <div class="step-badge"><i class="fa-solid fa-magnifying-glass-chart"></i> 深度剖析</div>
+      <h2 class="step-title">
+        <i class="fa-solid fa-code-compare"></i>
+        深度辨析：為什麼「不能只把 HTML 程式碼貼進 Google 協作平臺」？
+      </h2>
+      <div class="step-content">
+        <p>很多人常問：<strong>「既然 Google 協作平臺可以直接『嵌入 ➔ 嵌入 HTML 程式碼』，那我直接把寫好的網頁程式碼貼進去不就好了？何必大費周章用 GAS？」</strong></p>
+        <p>答案在於：協作平臺的嵌入是把程式碼塞在<strong>「無後端的第三方隔離沙箱 (iframe)」</strong>中，會引發 5 大致命硬傷：</p>
+        
+        <div class="comparison-grid" style="grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 20px;">
+          <div class="compare-card type-sites">
+            <div class="compare-title" style="color: #f87171; font-size: 1.1rem;">
+              <i class="fa-solid fa-ban"></i> 在協作平臺直接貼 HTML 程式碼的致命硬傷
+            </div>
+            <ul class="compare-list">
+              <li><strong><i class="fa-solid fa-circle-xmark" style="color: #f87171;"></i> 完全沒有後端環境</strong>：沙箱內根本沒有 Apps Script 伺服器，程式碼只要執行 <code>google.script.run</code> 就會直接報錯崩潰！</li>
+              <li><strong><i class="fa-solid fa-circle-xmark" style="color: #f87171;"></i> 連不上 Google 試算表</strong>：純前端 HTML 無法繞過 Google 權限，根本無法安全存取您的試算表資料。</li>
+              <li><strong><i class="fa-solid fa-circle-xmark" style="color: #f87171;"></i> 雙重滾動條與破版</strong>：協作平臺要求手動拉框高度，資料一多就會出現「外層一條滾動條、內層又一條」的雙滾動條地獄！</li>
+              <li><strong><i class="fa-solid fa-circle-xmark" style="color: #f87171;"></i> 彈窗與紙花被截斷</strong>：做好的跳出表單 (Modal) 或彩紙 Confetti 會被活生生限制在小方框內，無法鋪滿整個螢幕。</li>
+              <li><strong><i class="fa-solid fa-circle-xmark" style="color: #f87171;"></i> 本地儲存被封鎖</strong>：第三方沙箱會被瀏覽器安全政策（如 Safari）阻擋 localStorage，重新整理資料就全部消失！</li>
+            </ul>
+          </div>
+
+          <div class="compare-card type-gas">
+            <div class="compare-title" style="color: var(--accent-cyan); font-size: 1.1rem;">
+              <i class="fa-solid fa-circle-check"></i> GAS 網頁應用程式 (Web App) 的降維優勢
+            </div>
+            <ul class="compare-list">
+              <li><strong><i class="fa-solid fa-circle-check" style="color: #4ade80;"></i> 完整具備伺服端環境</strong>：<code>Code.gs</code> 執行在 Google 雲端主機，透過 <code>google.script.run</code> 毫秒級雙向通訊！</li>
+              <li><strong><i class="fa-solid fa-circle-check" style="color: #4ade80;"></i> 試算表就是專屬資料庫</strong>：原生獲得試算表讀寫授權，即時存入、即時查詢，完全免去設定 API 金鑰。</li>
+              <li><strong><i class="fa-solid fa-circle-check" style="color: #4ade80;"></i> 100% 掌握完整視窗</strong>：獨立網頁完全主導螢幕 Viewport，頁面長度隨卡片數量動態自適應，RWD 手機極致流暢。</li>
+              <li><strong><i class="fa-solid fa-circle-check" style="color: #4ade80;"></i> 全螢幕沉浸式互動</strong>：彈窗全螢幕覆蓋、粒子流星背景、彩帶灑滿整個螢幕，微互動質感完美釋放。</li>
+              <li><strong><i class="fa-solid fa-circle-check" style="color: #4ade80;"></i> 後端當門神，安全無虞</strong>：原始試算表永遠安全隱密，使用者只能拿到後端允許公開的資料。</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="alert-box" style="margin-top: 25px; border-left-color: #38bdf8; background: linear-gradient(90deg, rgba(56, 189, 248, 0.15) 0%, rgba(15, 23, 42, 0.3) 100%);">
+          <i class="fa-solid fa-lightbulb" style="color: #38bdf8;"></i>
+          <strong>【黃金觀念正名】：如果你「一定要」在 Google 協作平臺展示互動系統？</strong><br>
+          千萬不要去選「嵌入程式碼 (HTML)」，正確做法是：<br>
+          <i class="fa-solid fa-circle-1" style="color: var(--accent-cyan); margin-right: 4px;"></i> 先在 GAS 專案中寫好 Code.gs + index.html，部署為網頁應用程式，拿到專屬 <code>/exec</code> 網址。<br>
+          <i class="fa-solid fa-circle-2" style="color: var(--accent-purple); margin-right: 4px;"></i> 回到 Google 協作平臺，點選「插入 ➔ 嵌入 ➔ <strong>依據網址 (By URL)</strong>」，把 GAS 網址鑲嵌進來！<br>
+          這樣試算表連線由 GAS 負責，協作平臺只當門面，問題迎刃而解！
+        </div>
+      </div>
+    </section>
+
+    <!-- 核心比較一：容器自適應綁定 vs 網址獨立綁定 -->
+    <div class="step-card slide">
+      <div class="step-badge"><i class="fa-solid fa-link"></i> 試算表連線方式</div>
+      <h2 class="step-title">
+        <i class="fa-solid fa-link-slash"></i> 
+        核心比較一：容器自適應綁定 vs 網址獨立綁定
+      </h2>
+      <div class="step-content">
+        <p>在 Apps Script 讀取 Google 試算表時，該用哪種方式與試算表對接？以下是兩大流派全維度比較：</p>
+
+        <div class="table-container">
+          <table class="modern-table">
+            <thead>
+              <tr>
+                <th>比較項目</th>
+                <th style="color: var(--accent-cyan);">方案 A：容器自適應綁定 (<i class="fa-solid fa-thumbs-up" style="color: var(--accent-cyan);"></i> 推薦)</th>
+                <th style="color: #fca5a5;">方案 B：網址獨立綁定</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>本質與建立方式</strong></td>
+                <td>從試算表上方「擴充功能 ➔ Apps Script」直接開（內嵌體內）</td>
+                <td>從雲端硬碟建立獨立專案，或在程式碼中寫死試算表網址</td>
+              </tr>
+              <tr>
+                <td><strong>核心代碼語法</strong></td>
+                <td><code>SpreadsheetApp.getActiveSpreadsheet()</code></td>
+                <td><code>SpreadsheetApp.openByUrl("試算表網址")</code></td>
+              </tr>
+              <tr>
+                <td><strong>搬家/建立副本</strong></td>
+                <td><i class="fa-solid fa-thumbs-up" style="color: var(--accent-cyan);"></i> <strong>極致方便</strong>！試算表建立副本時，程式碼與綁定自動帶走！</td>
+                <td><i class="fa-solid fa-triangle-exclamation" style="color: #fbbf24;"></i> <strong>維護繁瑣</strong>！試算表換了或搬家，所有代碼網址都要手動改。</td>
+              </tr>
+              <tr>
+                <td><strong>程式碼乾淨度</strong></td>
+                <td>非常乾淨，完全不需要貼冗長的一長串試算表網址或 ID</td>
+                <td>程式碼中會暴露試算表長串 URL，需要手動填入</td>
+              </tr>
+              <tr>
+                <td><strong>適合情境</strong></td>
+                <td>專案以當前這張試算表為主資料庫（95% 專案首選）</td>
+                <td>一個 GAS 專案需要同時跨檔案存取 3~5 張不同的試算表</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="path-selector" style="margin-top: 25px;">
+          <button class="btn-path active" onclick="switchPath(0)">
+            <i class="fa-solid fa-bolt-lightning"></i> 查看方案 A 代碼寫法 (自適應)
+          </button>
+          <button class="btn-path" onclick="switchPath(1)">
+            <i class="fa-solid fa-link"></i> 查看方案 B 代碼寫法 (指定網址)
+          </button>
+        </div>
+
+        <!-- 方案 A 代碼範例 -->
+        <div class="path-content active" id="path-a">
+          <div class="alert-box" style="margin: 15px 0 20px; border-left-color: var(--accent-cyan); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+            <div style="flex: 1; min-width: 260px;">
+              <span style="color: var(--accent-cyan); font-weight: 700; display: block; margin-bottom: 4px;">
+                <i class="fa-solid fa-wand-magic-sparkles"></i> 自適應核心提示語（對話要求必備）：
+              </span>
+              <span id="prompt-adaptive-phrase" style="color: var(--text-main); font-size: 1.05rem; font-weight: 600;">將網頁建立在 Google Apps Script (GAS) 上，並直接與綁定的 Google 試算表同步</span>
+            </div>
+            <button class="btn-copy-chunk" onclick="copyPrompt(this, 'prompt-adaptive-phrase')">
+              <i class="fa-regular fa-copy"></i> 一鍵複製提示語
+            </button>
+          </div>
+
+          <div class="prompt-wrapper">
+            <div class="prompt-header">
+              <span class="prompt-title-text"><i class="fa-solid fa-code"></i> Code.gs 自適應綁定標準寫法（乾淨簡潔）</span>
+              <button class="btn-copy-chunk" onclick="copyPrompt(this, 'code-sample-a')">
+                <i class="fa-regular fa-copy"></i> 複製程式碼
+              </button>
+            </div>
+            <div class="prompt-body" id="code-sample-a">// 方案 A：容器自適應綁定 (完全不需要填寫任何網址)
+function getSheetData() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet(); // 自動辨識所在的這張試算表
+  const sheet = ss.getSheetByName("Data");
+  const values = sheet.getDataRange().getValues();
+  return values;
+}</div>
+          </div>
+        </div>
+
+        <!-- 方案 B 代碼範例 -->
+        <div class="path-content" id="path-b">
+          <div class="prompt-wrapper">
+            <div class="prompt-header">
+              <span class="prompt-title-text"><i class="fa-solid fa-code"></i> Code.gs 網址獨立綁定寫法（需寫死網址）</span>
+              <button class="btn-copy-chunk" onclick="copyPrompt(this, 'code-sample-b')">
+                <i class="fa-regular fa-copy"></i> 複製程式碼
+              </button>
+            </div>
+            <div class="prompt-body" id="code-sample-b">// 方案 B：網址獨立綁定 (必須填入長串試算表網址)
+const SHEET_URL = "https://docs.google.com/spreadsheets/d/您的試算表ID/edit";
+
+function getSheetData() {
+  const ss = SpreadsheetApp.openByUrl(SHEET_URL); // 透過固定網址開啟
+  const sheet = ss.getSheetByName("Data");
+  const values = sheet.getDataRange().getValues();
+  return values;
+}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 核心比較二：新增部署作業 vs 管理部署作業 -->
+    <div class="step-card slide">
+      <div class="step-badge"><i class="fa-solid fa-shield-halved"></i> 發布更新關鍵</div>
+      <h2 class="step-title">
+        <i class="fa-solid fa-shield-halved"></i> 
+        核心比較二：新增部署作業 vs 管理部署作業（版本生死線）
+      </h2>
+      <div class="step-content">
+        <p>很多新手改完程式碼崩潰哀號：<strong>「為什麼我明明改了代碼，重新整理網頁卻沒有變？」</strong> 或者 <strong>「為什麼每次發布網址都變，舊連結失效？」</strong>，這就是搞混了部署機制：</p>
+
+        <div class="table-container">
+          <table class="modern-table">
+            <thead>
+              <tr>
+                <th>比較項目</th>
+                <th style="color: #fca5a5;">新增部署作業 (New Deployment)</th>
+                <th style="color: var(--accent-cyan);">管理部署作業 (Manage Deployments) <i class="fa-solid fa-fire" style="color: var(--accent-pink);"></i> 更新必用</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>核心意義</strong></td>
+                <td><strong>開闢一條全新航線</strong>（建立一組全新的獨立發布）</td>
+                <td><strong>維護現有航線</strong>（在同一個發布專案升級版本）</td>
+              </tr>
+              <tr>
+                <td><strong>網址 (URL) 變化</strong></td>
+                <td><i class="fa-solid fa-triangle-exclamation" style="color: #fbbf24;"></i> <span class="tag-pill tag-pink">每次點擊都會生成一條全新網址！</span></td>
+                <td><i class="fa-solid fa-anchor" style="color: var(--accent-cyan);"></i> <span class="tag-pill tag-cyan">網址永久固定不變，原連結即時升級！</span></td>
+              </tr>
+              <tr>
+                <td><strong>何時使用</strong></td>
+                <td><strong>只有專案「第一次正式發布」時點擊</strong></td>
+                <td><strong>只要修改了 Code.gs 或 index.html 需要上線時</strong></td>
+              </tr>
+              <tr>
+                <td><strong>新手常見悲劇</strong></td>
+                <td>每次改 code 都按新增部署，發給使用者的舊連結全變孤兒！</td>
+                <td>點了管理部署，但「版本」忘了選「新版本」就按儲存！</td>
+              </tr>
+              <tr>
+                <td><strong>操作 SOP</strong></td>
+                <td>部署 ➔ 新增部署作業 ➔ 齒輪選「網頁應用程式」 ➔ 部署</td>
+                <td>部署 ➔ 管理部署作業 ➔ 點 <i class="fa-solid fa-pen-to-square"></i>編輯 ➔ <strong>版本下拉選「新版本」</strong> ➔ 部署</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="alert-box" style="border-left-color: var(--accent-cyan); background: linear-gradient(90deg, rgba(0, 243, 255, 0.1) 0%, rgba(15, 23, 42, 0.3) 100%);">
+          <i class="fa-solid fa-bolt" style="color: var(--accent-cyan);"></i>
+          <strong>外掛除錯密技：測試部署作業 (/dev 網址)</strong><br>
+          在開發調整時，如果每改一行就要去「管理部署 ➔ 新版本」會非常麻煩。
+          您可以點「部署 ➔ <strong>測試部署作業</strong>」，取得一條結尾為 <code>/dev</code> 的網址。在該網址下，只要在編輯器按下 <code>Ctrl + S</code> 存檔，重新整理網頁就會<strong>立刻生效最新代碼</strong>！等全部確認滿意，才走「管理部署」對外更新！
+        </div>
+      </div>
+    </div>
+
+    <!-- 開發工作流 1：全新專案・外觀先行 -->
+    <div class="step-card slide">
+      <div class="step-badge"><i class="fa-solid fa-palette"></i> 工作流程 1</div>
+      <h2 class="step-title">
+        <i class="fa-solid fa-palette"></i> 
+        【開發工作流 1】全新專案：外觀先行 ➔ 再給 GAS
+      </h2>
+      <div class="step-content">
+        <p><strong>適用情境：</strong>您心中有一個想打造的酷炫專案（例如：感恩罐、好點子許願池、抽獎輪盤）。您想<strong>先確保介面好看、特效酷炫，確認視覺無誤後，再接上 Google 試算表。</strong></p>
+
+        <!-- 步驟 1-1 -->
+        <h3 style="color: var(--accent-cyan); margin: 20px 0 10px; font-size: 1.15rem;">
+          <i class="fa-solid fa-1"></i> 第一步：向 Gemini 索取「純前端視覺原型 (Mockup)」
+        </h3>
+        <p>此階段完全不提 GAS 或後端，專注讓 Gemini 產生最高水準的單一 <code>index.html</code>，在電腦雙擊打開預覽：</p>
+        
+        <!-- 頂部一鍵複製全部按鈕 -->
+        <button class="btn-copy-all" onclick="copyPrompt(this, 'prompt-wf1-1-all')">
+          <i class="fa-solid fa-bolt"></i> 一鍵完整複製全部指令 1-1
+        </button>
+        <div id="prompt-wf1-1-all" style="display: none;">我正在規劃一個現代質感的「感恩罐」Web 應用。
+請先「完全不要寫後端或 GAS 語法」，專注為我製作一個單一檔案的 index.html（內含 HTML、CSS 與 Mockup 假資料 JS）：
+
+1. 風格與視覺要求：
+   - 現代深色科技感主題（Dark Theme），背景使用深藍黑漸層，搭配霓虹青藍 (Cyan) 與粉紫 (Purple) 作為重點高光。
+   - 採用玻璃擬態（Glassmorphism，半透明深色卡片 + 柔和光邊 + 毛玻璃效果）。
+   - 引入 Font Awesome 6 圖示庫與 Google Fonts (Noto Sans TC)。
+2. 畫面功能組件：
+   - 頂部：大氣醒目的流光標題與使用說明。
+   - 搜尋操作區：自帶「關鍵字即時搜尋框」以及一個醒目的「投遞感恩卡片」按鈕。
+   - 資料展示區：預先放入 3 筆逼真的卡片假資料（包含卡片編號、感謝對象、感恩內容、建立時間）。
+   - 動態回饋：點擊投遞送出時，按鈕有載入動畫，畫面上觸發彩色紙花（Confetti）或 Toast 成功提示。
+3. 響應式排版 (RWD)：手機與電腦端都能完美自適應。
+
+請直接提供完整、乾淨、可直接在瀏覽器雙擊打開預覽的 index.html 代碼。</div>
+
+        <!-- 分段解說卡片群 -->
+        <div class="prompt-block">
+          <div class="prompt-block-header">
+            <span class="prompt-block-title"><i class="fa-solid fa-layer-group"></i> 段落 A：角色定位與限制宣告</span>
+            <button class="btn-copy-chunk" onclick="copyPrompt(this, 'p-wf1-1-a')">
+              <i class="fa-regular fa-copy"></i> 一鍵複製此段
+            </button>
+          </div>
+          <div class="prompt-explanation">
+            <strong><i class="fa-solid fa-circle-question"></i> 為什麼這樣說？</strong>
+            明確限制「先不要寫後端或 GAS」，能強制 Gemini 專注當純前端設計師，避免它把後端語法混進來導致畫面粗糙。
+          </div>
+          <div class="prompt-block-content" id="p-wf1-1-a">我正在規劃一個現代高質感的「感恩罐」Web 網頁應用。
+請先「完全不要寫後端或 GAS 語法」，專注為我製作一個單一檔案的 index.html 前端原型（內含 HTML、CSS 與 Mockup 假資料 JS），讓我能在瀏覽器雙擊打開預覽確認外觀。</div>
+        </div>
+
+        <div class="prompt-block">
+          <div class="prompt-block-header">
+            <span class="prompt-block-title"><i class="fa-solid fa-wand-magic-sparkles"></i> 段落 B：美學風格與字體圖示指定</span>
+            <button class="btn-copy-chunk" onclick="copyPrompt(this, 'p-wf1-1-b')">
+              <i class="fa-regular fa-copy"></i> 一鍵複製此段
+            </button>
+          </div>
+          <div class="prompt-explanation">
+            <strong><i class="fa-solid fa-circle-question"></i> 為什麼這樣說？</strong>
+            指定「玻璃擬態、暗黑漸層、Font Awesome 6」，AI 就不會產生呆板的白底黑字，而是做出如科技展品般的精美卡片。
+          </div>
+          <div class="prompt-block-content" id="p-wf1-1-b">【風格與視覺要求】：
+1. 現代深色科技感主題（Dark Theme），背景使用深藍黑漸層，搭配霓虹青藍 (Cyan) 與粉紫 (Purple) 作為重點高光。
+2. 採用玻璃擬態（Glassmorphism，半透明深色卡片 + 柔和光邊 + 毛玻璃效果）。
+3. 引入 Font Awesome 6 圖示庫與 Google Fonts (Noto Sans TC)。</div>
+        </div>
+
+        <div class="prompt-block">
+          <div class="prompt-block-header">
+            <span class="prompt-block-title"><i class="fa-solid fa-cubes"></i> 段落 C：畫面組件與動態回饋</span>
+            <button class="btn-copy-chunk" onclick="copyPrompt(this, 'p-wf1-1-c')">
+              <i class="fa-regular fa-copy"></i> 一鍵複製此段
+            </button>
+          </div>
+          <div class="prompt-explanation">
+            <strong><i class="fa-solid fa-circle-question"></i> 為什麼這樣說？</strong>
+            將欄位全用中文標註（卡片編號、感謝對象、感恩內容），並要求「紙花 Confetti 特效」，本機預覽時就能親身測試互動爽感！
+          </div>
+          <div class="prompt-block-content" id="p-wf1-1-c">【畫面功能組件與輸出規格】：
+1. 頂部：大氣醒目的流光標題與使用說明。
+2. 搜尋操作區：自帶「關鍵字即時搜尋框」以及一個醒目的「投遞感恩卡片」按鈕。
+3. 資料展示區：預先放入 3 筆逼真的卡片假資料（包含中文欄位：卡片編號、感謝對象、感恩內容、建立時間）。
+4. 動態回饋：點擊投遞送出時，按鈕有載入動畫，畫面上觸發彩色紙花（Confetti）或 Toast 成功提示。
+5. 響應式排版 (RWD)：手機與電腦端都能完美自適應。
+
+請直接提供完整、乾淨、可直接在瀏覽器雙擊打開預覽的單一 index.html 代碼。</div>
+        </div>
+
+        <!-- 步驟 1-2 -->
+        <h3 style="color: var(--accent-cyan); margin: 30px 0 10px; font-size: 1.15rem;">
+          <i class="fa-solid fa-2"></i> 第二步：建立試算表並神轉化對接 GAS
+        </h3>
+        <p>在電腦打開 <code>index.html</code> 確認外觀滿意後，開一張 Google 試算表（工作表改為<strong>「感恩卡片」</strong>，第一列全部填<strong>全中文標題</strong>），打開「擴充功能 ➔ Apps Script」，依序複製下方指令：</p>
+        
+        <!-- 頂部一鍵複製全部按鈕 -->
+        <button class="btn-copy-all" onclick="copyPrompt(this, 'prompt-wf1-2-all')">
+          <i class="fa-solid fa-bolt"></i> 一鍵完整複製全部指令 1-2
+        </button>
+        <div id="prompt-wf1-2-all" style="display: none;">剛才產出的前端外觀非常滿意！現在我的 Google 試算表已經建好了，我們要將它升級為 Google Apps Script Web App。
+
+我的試算表設定（工作表與欄位皆為中文）：
+- 工作表名稱：感恩卡片
+- 第一列欄位標題：
+  A 欄：卡片編號
+  B 欄：感謝對象
+  C 欄：感恩內容
+  D 欄：建立時間
+
+請幫我完成串接的兩份完整代碼：
+
+【第一份：Code.gs 後端代碼】
+1. 使用 SpreadsheetApp.getActiveSpreadsheet() 容器自適應綁定當前試算表。
+2. 撰寫 doGet(e)：回傳名為 'index' 的 HTML，加入 setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL)。
+3. 撰寫 getCardsData()：讀取「感恩卡片」工作表，跳過第 1 列標題，將每一列資料轉換為包含上述中文欄位鍵值的 JSON 物件陣列回傳給前端。
+4. 撰寫 addCardToSheet(cardData)：接收前端送來的新卡片，追加寫入（appendRow）到工作表最新一列（自動填入當前時間）。
+
+【第二份：改寫後的 index.html 代碼】
+請依據上述後端函式，把剛才第一階段做好的 index.html 進行對接改寫：
+1. 移除原本本地端寫死的假資料陣列。
+2. 網頁開啟時，自動以 google.script.run.withSuccessHandler(...).getCardsData() 讀取試算表真實資料，動態生成剛才設計的美麗卡片。
+3. 表單送出時，呼叫 google.script.run.withSuccessHandler(...).addCardToSheet(...) 寫入試算表，寫入成功後播放特效並動態將新卡片加入畫面。
+4. 加上「載入中 (Loading)」提示。
+5. 務必 100% 完整保留第一階段所有的 CSS 樣式、動畫效果與圖示，不要省略代碼。</div>
+
+        <!-- 分段解說卡片群 -->
+        <div class="prompt-block">
+          <div class="prompt-block-header">
+            <span class="prompt-block-title"><i class="fa-solid fa-table"></i> 段落 A：宣告試算表中文欄位結構</span>
+            <button class="btn-copy-chunk" onclick="copyPrompt(this, 'p-wf1-2-a')">
+              <i class="fa-regular fa-copy"></i> 一鍵複製此段
+            </button>
+          </div>
+          <div class="prompt-explanation">
+            <strong><i class="fa-solid fa-circle-question"></i> 為什麼這樣說？</strong>
+            直接給中文欄位（卡片編號、感謝對象、感恩內容），Gemini 就會自動在 JavaScript 中用對應的中文屬性取值，試算表看起來就像平時的繁體中文表格一樣直覺！
+          </div>
+          <div class="prompt-block-content" id="p-wf1-2-a">剛才產出的前端外觀非常滿意！現在我的 Google 試算表已經建好了，我們要將它升級為 Google Apps Script (GAS) Web App。
+
+我的試算表設定（工作表與欄位名稱皆為中文）：
+- 工作表名稱：感恩卡片
+- 第一列欄位標題：
+  A 欄：卡片編號
+  B 欄：感謝對象
+  C 欄：感恩內容
+  D 欄：建立時間</div>
+        </div>
+
+        <div class="prompt-block">
+          <div class="prompt-block-header">
+            <span class="prompt-block-title"><i class="fa-solid fa-server"></i> 段落 B：後端 Code.gs 自適應連線要求</span>
+            <button class="btn-copy-chunk" onclick="copyPrompt(this, 'p-wf1-2-b')">
+              <i class="fa-regular fa-copy"></i> 一鍵複製此段
+            </button>
+          </div>
+          <div class="prompt-explanation">
+            <strong><i class="fa-solid fa-circle-question"></i> 為什麼這樣說？</strong>
+            要求使用 `getActiveSpreadsheet()`，能確保程式自動綁定所在試算表，免填長串網址，整份試算表做副本備份時程式碼自動跟著走！
+          </div>
+          <div class="prompt-block-content" id="p-wf1-2-b">請幫我撰寫【Code.gs 後端代碼】：
+1. 使用 SpreadsheetApp.getActiveSpreadsheet() 容器自適應綁定當前試算表。
+2. 撰寫 doGet(e)：回傳名為 'index' 的 HTML，加入 setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL)。
+3. 撰寫 getCardsData()：讀取「感恩卡片」工作表，跳過第 1 列標題，將每一列資料轉換為包含上述中文欄位鍵值的 JSON 物件陣列回傳給前端。
+4. 撰寫 addCardToSheet(cardData)：接收前端送來的新卡片，追加寫入（appendRow）到工作表最新一列（自動填入當前時間）。</div>
+        </div>
+
+        <div class="prompt-block">
+          <div class="prompt-block-header">
+            <span class="prompt-block-title"><i class="fa-solid fa-plug"></i> 段落 C：前端 index.html 神轉化對接</span>
+            <button class="btn-copy-chunk" onclick="copyPrompt(this, 'p-wf1-2-c')">
+              <i class="fa-regular fa-copy"></i> 一鍵複製此段
+            </button>
+          </div>
+          <div class="prompt-explanation">
+            <strong><i class="fa-solid fa-circle-question"></i> 為什麼這樣說？</strong>
+            要求「保留所有 CSS 樣式」並「加入 Loading 提示」，防止 Gemini 為了省事把原本漂亮的外觀代碼刪掉，確保成品完美無缺。
+          </div>
+          <div class="prompt-block-content" id="p-wf1-2-c">請依據上述後端函式，把剛才第一階段做好的【index.html 代碼】進行對接改寫：
+1. 移除原本本地端寫死的假資料陣列。
+2. 網頁開啟時，自動以 google.script.run.withSuccessHandler(...).getCardsData() 讀取試算表真實資料，動態生成剛才設計的美麗卡片。
+3. 表單送出時，呼叫 google.script.run.withSuccessHandler(...).addCardToSheet(...) 寫入試算表，寫入成功後播放特效並動態將新卡片加入畫面。
+4. 加上「載入中 (Loading)」提示。
+5. 務必 100% 完整保留第一階段所有的 CSS 樣式、動畫效果與圖示，不要省略代碼。</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 開發工作流 2：既有試算表・想法子串接 -->
+    <div class="step-card slide">
+      <div class="step-badge"><i class="fa-solid fa-lightbulb"></i> 工作流程 2</div>
+      <h2 class="step-title">
+        <i class="fa-solid fa-lightbulb"></i> 
+        【開發工作流 2】已有既有試算表：幫忙想法子 ➔ 提供外觀與串聯
+      </h2>
+      <div class="step-content">
+        <p><strong>適用情境：</strong>您手邊已經有一張記錄滿滿資料的 Google 試算表（例如：設備借還表、活動報名名冊、班級圖書清單、場地預約登記表），<strong>不知道能做成什麼實用好玩的網站，請 Gemini 當產品經理激盪點子，並直接根據這份資料產生專屬外觀與後端串聯！</strong></p>
+
+        <!-- 範例 Excel 虛擬測資下載專區 -->
+        <div class="sample-download-card">
+          <div class="sample-download-header">
+            <h4><i class="fa-solid fa-file-excel" style="color: #107c41;"></i> 範例試算表 (多工作表分頁 ＋ 擬真測資) 一鍵下載</h4>
+            <p>如果您手邊暫時沒有現成的試算表，可直接下載下方範例檔（每個檔案皆包含 <strong>3 張相互關聯的中文工作表分頁</strong>，含總表、異動流水帳與規則對照表），匯入至 Google 雲端硬碟轉為試算表即可演練跨分頁讀取與寫入：</p>
+          </div>
+          <div class="sample-download-grid">
+            <a href="file/設備借還表.xlsx" download="設備借還表.xlsx" class="btn-download-file">
+              <i class="fa-solid fa-laptop-code" style="color: #0284c7;"></i>
+              <div class="download-text">
+                <span class="file-name">設備借還表.xlsx</span>
+                <span class="file-desc">3分頁：設備總清冊 / 借還流水帳 / 分類存放規範</span>
+              </div>
+              <i class="fa-solid fa-download download-icon"></i>
+            </a>
+            <a href="file/活動報名名冊.xlsx" download="活動報名名冊.xlsx" class="btn-download-file">
+              <i class="fa-solid fa-id-card-clip" style="color: #db2777;"></i>
+              <div class="download-text">
+                <span class="file-name">活動報名名冊.xlsx</span>
+                <span class="file-desc">3分頁：正取名冊 / 候補備取名冊 / 場次統計</span>
+              </div>
+              <i class="fa-solid fa-download download-icon"></i>
+            </a>
+            <a href="file/班級圖書清單.xlsx" download="班級圖書清單.xlsx" class="btn-download-file">
+              <i class="fa-solid fa-book-bookmark" style="color: #7c3aed;"></i>
+              <div class="download-text">
+                <span class="file-name">班級圖書清單.xlsx</span>
+                <span class="file-desc">3分頁：圖書總目錄 / 學生借閱紀錄 / 熱門心得榜</span>
+              </div>
+              <i class="fa-solid fa-download download-icon"></i>
+            </a>
+            <a href="file/場地預約登記表.xlsx" download="場地預約登記表.xlsx" class="btn-download-file">
+              <i class="fa-solid fa-building-circle-check" style="color: #ea580c;"></i>
+              <div class="download-text">
+                <span class="file-name">場地預約登記表.xlsx</span>
+                <span class="file-desc">3分頁：預約紀錄 / 校園場地一覽 / 借用規範須知</span>
+              </div>
+              <i class="fa-solid fa-download download-icon"></i>
+            </a>
+          </div>
+        </div>
+
+        <!-- 步驟 2-1 -->
+        <h3 style="color: var(--accent-pink); margin: 20px 0 10px; font-size: 1.15rem;">
+          <i class="fa-solid fa-1"></i> 第一步：請 Gemini 擔任 PM「幫忙想法子」
+        </h3>
+        <p>把現有試算表的中文欄位名稱與 1~2 筆範例資料貼給 Gemini，請它激盪 3 種實用的 Web App 方案：</p>
+        
+        <!-- 頂部一鍵複製全部按鈕 -->
+        <button class="btn-copy-all" onclick="copyPrompt(this, 'prompt-wf2-1-all')">
+          <i class="fa-solid fa-bolt"></i> 一鍵完整複製全部指令 2-1
+        </button>
+        <div id="prompt-wf2-1-all" style="display: none;">我目前有一張已經在使用的 Google 試算表，裡面已經有很多日常紀錄的資料。
+我想要利用 Google Apps Script (GAS) 將它升級成一個直覺、實用且高質感的網頁應用程式（Web App），但我目前還沒有明確的畫面想法。
+
+這是我目前試算表的欄位結構與範例（工作表與欄位名稱皆為中文）：
+- 工作表名稱：設備管理表
+- 欄位標題與範例資料：
+  A 欄【設備名稱】：MacBook Pro 16吋
+  B 欄【保管人/狀態】：李小明 / 借出中
+  C 欄【存放位置】：辦公室 A 區防潮箱
+  D 欄【借用期限】：2026-10-15
+  E 欄【備註事項】：螢幕右上角微痕
+
+請擔任我的「資深產品經理 (PM)」，幫我評估並發想：
+1. 針對這份現成資料，可以打造成哪 3 種不同方向的「實用 Web 應用」？（例如：即時卡片查詢系統、快速借還登記儀表板、到期提醒看板等，請針對我的資料特色量身打造）。
+2. 每種方案能解決什麼痛點？畫面上該有哪些關鍵元件？
+3. 請向我推薦其中「最實用且視覺效果最好」的一種方案，並告訴我理由。</div>
+
+        <!-- 分段解說卡片群 -->
+        <div class="prompt-block">
+          <div class="prompt-block-header">
+            <span class="prompt-block-title"><i class="fa-solid fa-table-list"></i> 段落 A：提供現有試算表中文欄位與情境</span>
+            <button class="btn-copy-chunk" onclick="copyPrompt(this, 'p-wf2-1-a')">
+              <i class="fa-regular fa-copy"></i> 一鍵複製此段
+            </button>
+          </div>
+          <div class="prompt-explanation">
+            <strong><i class="fa-solid fa-circle-question"></i> 為什麼這樣說？</strong>
+            將自己現有的試算表中文欄位與一兩筆範例列出，讓 Gemini 清楚掌握資料型態（欄位名稱盡量用中文更直覺無障礙）。
+          </div>
+          <div class="prompt-block-content" id="p-wf2-1-a">我目前有一張已經在使用的 Google 試算表，裡面已經有很多日常紀錄的資料。
+我想要利用 Google Apps Script (GAS) 將它升級成一個直覺、實用且高質感的網頁應用程式（Web App），但我目前還沒有明確的畫面想法。
+
+這是我目前試算表的欄位結構與範例（工作表與欄位名稱皆為中文）：
+- 工作表名稱：設備管理表
+- 欄位標題與範例資料：
+  A 欄【設備名稱】：MacBook Pro 16吋
+  B 欄【保管人】：李小明
+  C 欄【存放位置】：辦公室 A 區防潮箱
+  D 欄【借用期限】：2026-10-15
+  E 欄【備註事項】：螢幕右上角微痕</div>
+        </div>
+
+        <div class="prompt-block">
+          <div class="prompt-block-header">
+            <span class="prompt-block-title"><i class="fa-solid fa-brain"></i> 段落 B：請 PM 激盪 3 種實用方案並推薦最佳解</span>
+            <button class="btn-copy-chunk" onclick="copyPrompt(this, 'p-wf2-1-b')">
+              <i class="fa-regular fa-copy"></i> 一鍵複製此段
+            </button>
+          </div>
+          <div class="prompt-explanation">
+            <strong><i class="fa-solid fa-circle-question"></i> 為什麼這樣說？</strong>
+            請 Gemini 扮演資深產品經理，不只給出 3 種方向，還要求它分析痛點與畫面元件，並推薦視覺效果最佳的方案。
+          </div>
+          <div class="prompt-block-content" id="p-wf2-1-b">請擔任我的「資深產品經理 (PM)」，針對以上資料幫我評估並發想：
+1. 針對這份現成資料，可以打造成哪 3 種不同方向的「實用 Web 應用」？（例如：即時卡片查詢系統、快速借還登記儀表板、到期提醒看板等，請針對我的資料特色量身打造）。
+2. 每種方案能解決什麼痛點？畫面上該有哪些關鍵元件？
+3. 請向我推薦其中「最實用且視覺效果最好」的一種方案，並告訴我理由。</div>
+        </div>
+
+        <!-- 步驟 2-2 -->
+        <h3 style="color: var(--accent-pink); margin: 25px 0 10px; font-size: 1.15rem;">
+          <i class="fa-solid fa-2"></i> 第二步：選中點子，請 Gemini 依欄位產出專屬外觀
+        </h3>
+        <p>挑選好喜歡的點子後，請 Gemini 依據這份試算表的中文欄位直接製作單一 <code>index.html</code> 原型預覽：</p>
+        
+        <!-- 頂部一鍵複製全部按鈕 -->
+        <button class="btn-copy-all" onclick="copyPrompt(this, 'prompt-wf2-2-all')">
+          <i class="fa-solid fa-bolt"></i> 一鍵完整複製全部指令 2-2
+        </button>
+        <div id="prompt-wf2-2-all" style="display: none;">太棒了！我決定採用你推薦的方案：【例如：設備即時狀態查詢與線上借還登記系統】。
+
+請先為我設計這個系統的前端介面，產出一個單一檔案的 index.html（先用 Mockup 假資料展示）：
+1. 視覺風格：
+   - 採用專業商務科技風（現代暗色玻璃擬態主題）。
+   - 引入 Font Awesome 6 圖示庫與 Google Fonts (Noto Sans TC)。
+2. 專屬元件設計（依據我剛才提供的中文欄位：設備名稱、保管人、存放位置、借用期限、備註事項）：
+   - 頂部：標題、簡介，以及即時統計數據看板（例如：設備總數、借出中、在庫數）。
+   - 搜尋與篩選：關鍵字搜尋框，以及根據【狀態/分類】的下拉選單篩選按鈕。
+   - 資料展示區：使用中文欄位做成漂亮的資訊卡片（清晰標註名稱、狀態徽章 Badge、存放位置等）。
+   - 操作表單：依據我的欄位設計一個直覺的「登記/新增」彈窗或表單。
+3. 響應式排版 (RWD)：手機上查看也要一目了然。
+
+請給我完整單一的 index.html 代碼，讓我能在瀏覽器雙擊打開預覽確認外觀。</div>
+
+        <!-- 分段解說卡片群 -->
+        <div class="prompt-block">
+          <div class="prompt-block-header">
+            <span class="prompt-block-title"><i class="fa-solid fa-palette"></i> 段落 A：指定方案與現代視覺基調</span>
+            <button class="btn-copy-chunk" onclick="copyPrompt(this, 'p-wf2-2-a')">
+              <i class="fa-regular fa-copy"></i> 一鍵複製此段
+            </button>
+          </div>
+          <div class="prompt-explanation">
+            <strong><i class="fa-solid fa-circle-question"></i> 為什麼這樣說？</strong>
+            明確指定專業商務暗色風格，並要求引入 Font Awesome 6 與 Google 中文字型，奠定高品質視覺效果。
+          </div>
+          <div class="prompt-block-content" id="p-wf2-2-a">太棒了！我決定採用你推薦的方案：【例如：設備即時狀態查詢與線上借還登記系統】。
+
+請先為我設計這個系統的前端介面，產出一個單一檔案的 index.html（先用 Mockup 假資料展示）：
+【視覺風格】：
+- 採用專業商務科技風（現代暗色玻璃擬態主題）。
+- 引入 Font Awesome 6 圖示庫與 Google Fonts (Noto Sans TC)。</div>
+        </div>
+
+        <div class="prompt-block">
+          <div class="prompt-block-header">
+            <span class="prompt-block-title"><i class="fa-solid fa-chart-pie"></i> 段落 B：中文欄位對應元件與互動設計</span>
+            <button class="btn-copy-chunk" onclick="copyPrompt(this, 'p-wf2-2-b')">
+              <i class="fa-regular fa-copy"></i> 一鍵複製此段
+            </button>
+          </div>
+          <div class="prompt-explanation">
+            <strong><i class="fa-solid fa-circle-question"></i> 為什麼這樣說？</strong>
+            將試算表的中文欄位（設備名稱、保管人、存放位置等）具體映射到數據看板、卡片與彈窗表單中，先用單一 HTML 預覽確認無誤。
+          </div>
+          <div class="prompt-block-content" id="p-wf2-2-b">【專屬元件設計】（依據我剛才提供的中文欄位：設備名稱、保管人、存放位置、借用期限、備註事項）：
+1. 頂部：標題、簡介，以及即時統計數據看板（例如：設備總數、借出中、在庫數）。
+2. 搜尋與篩選：關鍵字搜尋框，以及根據【存放位置/保管人】的下拉選單篩選按鈕。
+3. 資料展示區：使用中文欄位做成漂亮的資訊卡片（清晰標註名稱、狀態徽章 Badge、存放位置等）。
+4. 操作表單：依據我的欄位設計一個直覺的「登記/新增」彈窗或表單。
+5. 響應式排版 (RWD)：手機上查看也要一目了然。
+
+請給我完整單一的 index.html 代碼，讓我能在瀏覽器雙擊打開預覽確認外觀。</div>
+        </div>
+
+        <!-- 步驟 2-3 -->
+        <h3 style="color: var(--accent-pink); margin: 25px 0 10px; font-size: 1.15rem;">
+          <i class="fa-solid fa-3"></i> 第三步：外觀滿意，請 Gemini 串聯既有試算表
+        </h3>
+        <p>在瀏覽器確認外觀無誤後，打開該試算表的 Apps Script 編輯器，請 Gemini 產出後端 <code>Code.gs</code> 與串接後的前端代碼：</p>
+        
+        <!-- 頂部一鍵複製全部按鈕 -->
+        <button class="btn-copy-all" onclick="copyPrompt(this, 'prompt-wf2-3-all')">
+          <i class="fa-solid fa-bolt"></i> 一鍵完整複製全部指令 2-3
+        </button>
+        <div id="prompt-wf2-3-all" style="display: none;">外觀非常符合這份試算表的使用情境！現在請幫我正式與我現有的 Google 試算表串聯。
+
+我的試算表工作表名稱是：「設備管理表」
+第一列中文欄位保持不變：
+- A 欄：設備名稱
+- B 欄：保管人
+- C 欄：存放位置
+- D 欄：借用期限
+- E 欄：備註事項
+
+請幫我完成 Google Apps Script 的兩份完整代碼：
+
+【第一份：Code.gs 後端代碼】
+1. 使用 SpreadsheetApp.getActiveSpreadsheet() 容器自適應綁定當前試算表。
+2. 撰寫 doGet(e)：渲染並輸出名為 'index' 的 HTML，加入 setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL)。
+3. 撰寫 getExistingData()：讀取該工作表，自動排除第 1 列標題，將每一列數據以中文欄位名稱包裝為 JSON 物件陣列回傳給前端。
+4. 撰寫 submitNewRecord(recordData)：將前端送來的資料對應中文欄位，追加寫入（appendRow）到試算表最新一列。
+
+【第二份：改寫後的 index.html 代碼】
+請依據上述後端函式，把剛才確認過外觀的 index.html 對接改寫：
+1. 移除 Mockup 假資料。
+2. 網頁開啟時，呼叫 google.script.run.withSuccessHandler(...).getExistingData() 拉取試算表真實數據，動態計算頂部統計數字並繪製卡片。
+3. 表單送出時，呼叫 google.script.run.withSuccessHandler(...).submitNewRecord(...) 寫入試算表，寫入成功後即時在畫面追加該筆卡片。
+4. 加上「資料載入中」動畫與操作成功的提示回饋。
+5. 務必 100% 完整保留所有 CSS 美化、統計面板樣式與圖示。</div>
+
+        <!-- 分段解說卡片群 -->
+        <div class="prompt-block">
+          <div class="prompt-block-header">
+            <span class="prompt-block-title"><i class="fa-solid fa-server"></i> 段落 A：試算表中文設定與後端 Code.gs 自適應</span>
+            <button class="btn-copy-chunk" onclick="copyPrompt(this, 'p-wf2-3-a')">
+              <i class="fa-regular fa-copy"></i> 一鍵複製此段
+            </button>
+          </div>
+          <div class="prompt-explanation">
+            <strong><i class="fa-solid fa-circle-question"></i> 為什麼這樣說？</strong>
+            宣告自適應綁定 `getActiveSpreadsheet()`，不需要手動複製試算表網址；並指定將每一列用中文欄位名稱包成 JSON 物件，後端邏輯乾淨清晰。
+          </div>
+          <div class="prompt-block-content" id="p-wf2-3-a">外觀非常符合這份試算表的使用情境！現在請幫我正式與我現有的 Google 試算表串聯。
+
+我的試算表工作表名稱是：「設備管理表」
+第一列中文欄位保持不變：
+- A 欄：設備名稱
+- B 欄：保管人
+- C 欄：存放位置
+- D 欄：借用期限
+- E 欄：備註事項
+
+請幫我撰寫【Code.gs 後端代碼】：
+1. 使用 SpreadsheetApp.getActiveSpreadsheet() 容器自適應綁定當前試算表。
+2. 撰寫 doGet(e)：渲染並輸出名為 'index' 的 HTML，加入 setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL)。
+3. 撰寫 getExistingData()：讀取該工作表，自動排除第 1 列標題，將每一列數據以中文欄位名稱包裝為 JSON 物件陣列回傳給前端。
+4. 撰寫 submitNewRecord(recordData)：將前端送來的資料對應中文欄位，追加寫入（appendRow）到試算表最新一列。</div>
+        </div>
+
+        <div class="prompt-block">
+          <div class="prompt-block-header">
+            <span class="prompt-block-title"><i class="fa-solid fa-arrows-rotate"></i> 段落 B：前端 index.html 真實資料動態對接</span>
+            <button class="btn-copy-chunk" onclick="copyPrompt(this, 'p-wf2-3-b')">
+              <i class="fa-regular fa-copy"></i> 一鍵複製此段
+            </button>
+          </div>
+          <div class="prompt-explanation">
+            <strong><i class="fa-solid fa-circle-question"></i> 為什麼這樣說？</strong>
+            指示用 `google.script.run` 替換假資料，並強烈要求「100% 完整保留所有 CSS 美化與圖示」，防止 AI 省略代碼。
+          </div>
+          <div class="prompt-block-content" id="p-wf2-3-b">請依據上述後端函式，把剛才確認過外觀的【index.html 代碼】進行對接改寫：
+1. 移除 Mockup 假資料。
+2. 網頁開啟時，呼叫 google.script.run.withSuccessHandler(...).getExistingData() 拉取試算表真實數據，動態計算頂部統計數字並繪製卡片。
+3. 表單送出時，呼叫 google.script.run.withSuccessHandler(...).submitNewRecord(...) 寫入試算表，寫入成功後即時在畫面追加該筆卡片。
+4. 加上「資料載入中」動畫與操作成功的提示回饋。
+5. 務必 100% 完整保留所有 CSS 美化、統計面板樣式與圖示。</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 開發工作流 3：構想先行・一體化全包 -->
+    <div class="step-card slide">
+      <div class="step-badge" style="background: linear-gradient(135deg, #00f3ff, #b026ff);"><i class="fa-solid fa-bolt" style="color: #00f3ff;"></i> 工作流程 3（極速推薦）</div>
+      <h2 class="step-title">
+        <i class="fa-solid fa-wand-magic-sparkles"></i> 
+        【開發工作流 3】構想先行：跟 Gemini 說想法 ➔ 試算表欄位 ＋ 外觀 ＋ 後端一次全包！
+      </h2>
+      <div class="step-content">
+        <p><strong>適用情境：</strong>您腦中有一個很清晰的構想（例如：跨班好書交換登記、研習回饋星級打卡、專案任務待辦看板、即時點餐系統...），但您<strong>不想自己傷腦筋欄位要設哪些英文字樣，希望 Gemini 直接幫您把「試算表 A1~F1 欄位規劃」開好，並將「高顏值外觀 (index.html)」與「試算表串流 (Code.gs)」一氣呵成全部給您！</strong></p>
+
+        <div class="alert-box" style="border-left-color: #a855f7; background: linear-gradient(90deg, rgba(168, 85, 247, 0.15) 0%, rgba(15, 23, 42, 0.3) 100%);">
+          <i class="fa-solid fa-crown" style="color: #c084fc;"></i>
+          <strong>極速成型心法：</strong>
+          您只需用生活化白話文描述您的點子，Gemini 就會化身全能架構師，一次交付 <strong>三份大禮包</strong>：<br>
+          <i class="fa-solid fa-circle-1" style="color: var(--accent-cyan); margin-right: 4px;"></i> <strong>試算表建置清單</strong>：告訴你工作表叫什麼、第一列 A1~F1 要填什麼字，照抄照填即可。<br>
+          <i class="fa-solid fa-circle-2" style="color: var(--accent-purple); margin-right: 4px;"></i> <strong>後端 Code.gs 代碼</strong>：自適應綁定試算表，自動具備查詢、新增、統計功能。<br>
+          <i class="fa-solid fa-circle-3" style="color: var(--accent-pink); margin-right: 4px;"></i> <strong>前端 index.html 代碼</strong>：深色霓虹科技感、卡片清單、搜尋框、送出特效，後端已經無縫串好！
+        </div>
+
+        <!-- 步驟 3-1 -->
+        <h3 style="color: var(--accent-cyan); margin: 25px 0 10px; font-size: 1.15rem;">
+          <i class="fa-solid fa-paper-plane"></i> 第一步：發送「構想全能一體化生成 Prompt」
+        </h3>
+        <p>複製下方指令，把括號內的文字替換為您的真實構想，直接貼給 Google Gemini：</p>
+        
+        <!-- 頂部一鍵複製全部按鈕 -->
+        <button class="btn-copy-all" onclick="copyPrompt(this, 'prompt-wf3-1-all')">
+          <i class="fa-solid fa-bolt"></i> 一鍵完整複製全部指令 3-1
+        </button>
+        <div id="prompt-wf3-1-all" style="display: none;">我想要使用 Google 試算表搭配 Google Apps Script (GAS)，打造一個實用且外觀具現代科技質感的 Web App。
+
+【我的專案構想】：
+我想要做一個「【請在此描述您的構想，例如：跨班級好書分享與心得推薦牆 / 資訊設備即時報修與維修進度追蹤看板 / 教師社群研習簽到與即時好點子許願池】」。
+主要使用者是【例如：全校師生 / 公司同仁】，希望能在網頁上即時搜尋瀏覽現有清單、查看卡片詳細資訊，並能直接填寫表單快速新增一筆資料到試算表中。
+
+請擔任我的全端系統架構師，一次為我規劃並提供以下【三大部分】：
+
+第一部分：Google 試算表初始化規劃（工作表與欄位名稱一律繁體中文，讓我照著建表）
+1. 請建議最適合的中文化工作表名稱（例如：好書分享 或 報修紀錄）。
+2. 請規劃第一列所需的中文欄位標題清單（請明確告訴我 A1、B1、C1、D1、E1 分別填什麼中文標題，例如：A1「登記編號」、B1「項目名稱」、C1「類別項目」、D1「登記人員」、E1「備註說明」）。
+3. 提供 2 筆對應的範例資料，讓我能先填在第二列與第三列測試。
+
+第二部分：完整的 Code.gs 後端代碼
+1. 使用 SpreadsheetApp.getActiveSpreadsheet() 容器自適應綁定所在試算表。
+2. 包含 doGet(e)：渲染並回傳名為 'index' 的 HTML，設定 setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL)。
+3. 包含 getDataList()：讀取剛才規劃的工作表，略過第 1 列標題，將每筆資料轉換為包含上述中文欄位名稱的物件陣列回傳前端。
+4. 包含 addDataRecord(data)：接收前端提交的表單物件，追加寫入（appendRow）到工作表最新一列（自動補上時間戳記）。
+
+第三部分：完整的 index.html 前端網頁代碼
+1. 視覺設計：採用現代深色科技風（深藍黑漸層背景 + 霓虹青藍/粉紫重點色 + 玻璃擬態半透明卡片）。
+2. 引入 Font Awesome 6 圖示庫與 Google Fonts (Noto Sans TC)。
+3. 頁面元件：
+   - 頂部大氣醒目的漸層標題與說明文字。
+   - 搜尋區：自帶關鍵字即時搜尋過濾框，以及一個醒目的新增按鈕。
+   - 資料展示區：自動呼叫後端 getDataList() 動態渲染出漂亮的資訊卡片（含狀態標籤 Badge、圖示）。
+   - 新增表單：點擊新增跳出彈窗或摺疊表單，欄位完全對應剛才規劃的試算表中文欄位。
+   - 送出時：呼叫後端 addDataRecord(data) 寫入試算表，成功後播放彩色紙花（Confetti）或 Toast 提示，並動態將新卡片加入頁面。
+   - 包含資料載入中 (Loading) 狀態提示。
+
+請一次提供完整、乾淨、無需再二次修改即可直接落地的代碼！</div>
+
+        <!-- 分段解說卡片群 -->
+        <div class="prompt-block">
+          <div class="prompt-block-header">
+            <span class="prompt-block-title"><i class="fa-solid fa-compass"></i> 段落 A：專案構想與目標使用者情境</span>
+            <button class="btn-copy-chunk" onclick="copyPrompt(this, 'p-wf3-1-a')">
+              <i class="fa-regular fa-copy"></i> 一鍵複製此段
+            </button>
+          </div>
+          <div class="prompt-explanation">
+            <strong><i class="fa-solid fa-circle-question"></i> 為什麼這樣說？</strong>
+            用平易近人的白話文描述「給誰用、要做什麼、需要哪些互動」，AI 就會依據使用者情境自動推導最合適的欄位與介面。
+          </div>
+          <div class="prompt-block-content" id="p-wf3-1-a">我想要使用 Google 試算表搭配 Google Apps Script (GAS)，打造一個實用且外觀具現代科技質感的 Web App。
+
+【我的專案構想】：
+我想要做一個「【請在此描述您的構想，例如：跨班級好書分享與心得推薦牆 / 資訊設備即時報修與維修進度追蹤看板 / 教師社群研習簽到與即時好點子許願池】」。
+主要使用者是【例如：全校師生 / 公司同仁】，希望能在網頁上即時搜尋瀏覽現有清單、查看卡片詳細資訊，並能直接填寫表單快速新增一筆資料到試算表中。
+
+請擔任我的全端系統架構師，一次為我規劃並提供以下三大部分：</div>
+        </div>
+
+        <div class="prompt-block">
+          <div class="prompt-block-header">
+            <span class="prompt-block-title"><i class="fa-solid fa-table-cells"></i> 段落 B：試算表全中文欄位規劃（照表抄課）</span>
+            <button class="btn-copy-chunk" onclick="copyPrompt(this, 'p-wf3-1-b')">
+              <i class="fa-regular fa-copy"></i> 一鍵複製此段
+            </button>
+          </div>
+          <div class="prompt-explanation">
+            <strong><i class="fa-solid fa-circle-question"></i> 為什麼這樣說？</strong>
+            要求 Gemini 直接規劃工作表中文名稱與 A1~E1 全繁體中文標題，不用想英文字段，建立試算表時照著填入即可！
+          </div>
+          <div class="prompt-block-content" id="p-wf3-1-b">【第一部分：Google 試算表初始化規劃】（工作表與欄位名稱一律繁體中文，讓我照著建表）：
+1. 請建議最適合的中文化工作表名稱（例如：好書分享 或 報修紀錄）。
+2. 請規劃第一列所需的中文欄位標題清單（請明確告訴我 A1、B1、C1、D1、E1 分別填什麼中文標題，例如：A1「登記編號」、B1「項目名稱」、C1「類別項目」、D1「登記人員」、E1「備註說明」）。
+3. 提供 2 筆對應的範例資料，讓我能先填在第二列與第三列測試。</div>
+        </div>
+
+        <div class="prompt-block">
+          <div class="prompt-block-header">
+            <span class="prompt-block-title"><i class="fa-solid fa-server"></i> 段落 C：後端 Code.gs 自適應連線代碼要求</span>
+            <button class="btn-copy-chunk" onclick="copyPrompt(this, 'p-wf3-1-c')">
+              <i class="fa-regular fa-copy"></i> 一鍵複製此段
+            </button>
+          </div>
+          <div class="prompt-explanation">
+            <strong><i class="fa-solid fa-circle-question"></i> 為什麼這樣說？</strong>
+            要求使用 `getActiveSpreadsheet()` 自適應綁定所在試算表，自動讀取中文欄位資料並支援即時 appendRow 寫入，搬移試算表也永不失效。
+          </div>
+          <div class="prompt-block-content" id="p-wf3-1-c">【第二部分：完整的 Code.gs 後端代碼】：
+1. 使用 SpreadsheetApp.getActiveSpreadsheet() 容器自適應綁定所在試算表。
+2. 包含 doGet(e)：渲染並回傳名為 'index' 的 HTML，設定 setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL)。
+3. 包含 getDataList()：讀取剛才規劃的工作表，略過第 1 列標題，將每筆資料轉換為包含上述中文欄位名稱的物件陣列回傳前端。
+4. 包含 addDataRecord(data)：接收前端提交的表單物件，追加寫入（appendRow）到工作表最新一列（自動補上時間戳記）。</div>
+        </div>
+
+        <div class="prompt-block">
+          <div class="prompt-block-header">
+            <span class="prompt-block-title"><i class="fa-solid fa-wand-magic-sparkles"></i> 段落 D：前端 index.html 深色科技感與無縫串流</span>
+            <button class="btn-copy-chunk" onclick="copyPrompt(this, 'p-wf3-1-d')">
+              <i class="fa-regular fa-copy"></i> 一鍵複製此段
+            </button>
+          </div>
+          <div class="prompt-explanation">
+            <strong><i class="fa-solid fa-circle-question"></i> 為什麼這樣說？</strong>
+            要求深色玻璃擬態、即時過濾搜尋、彈窗表單，且預先寫好與後端的連接代碼，貼上即用省下所有前後端對接的煩惱！
+          </div>
+          <div class="prompt-block-content" id="p-wf3-1-d">【第三部分：完整的 index.html 前端網頁代碼】：
+1. 視覺設計：採用現代深色科技風（深藍黑漸層背景 + 霓虹青藍/粉紫重點色 + 玻璃擬態半透明卡片）。
+2. 引入 Font Awesome 6 圖示庫與 Google Fonts (Noto Sans TC)。
+3. 頁面元件：
+   - 頂部大氣醒目的漸層標題與說明文字。
+   - 搜尋區：自帶關鍵字即時搜尋過濾框，以及一個醒目的新增按鈕。
+   - 資料展示區：自動呼叫後端 getDataList() 動態渲染出漂亮的資訊卡片（含狀態標籤 Badge、圖示）。
+   - 新增表單：點擊新增跳出彈窗或摺疊表單，欄位完全對應剛才規劃的試算表中文欄位。
+   - 送出時：呼叫後端 addDataRecord(data) 寫入試算表，成功後播放彩色紙花（Confetti）或 Toast 提示，並動態將新卡片加入頁面。
+   - 包含資料載入中 (Loading) 狀態提示。
+
+請一次提供完整、乾淨、無需再二次修改即可直接落地的代碼！</div>
+        </div>
+
+        <!-- 步驟 3-2 -->
+        <h3 style="color: var(--accent-cyan); margin: 25px 0 10px; font-size: 1.15rem;">
+          <i class="fa-solid fa-list-check"></i> 第二步：按照 Gemini 給的清單，在試算表填入欄位
+        </h3>
+        <p>打開您的 Google 雲端硬碟建立新試算表，將工作表改為 Gemini 建議的名稱，並在 A1、B1、C1... 填上第一部分所列的欄位標題（並填入 1~2 筆假資料）。</p>
+
+        <!-- 步驟 3-3 -->
+        <h3 style="color: var(--accent-cyan); margin: 25px 0 10px; font-size: 1.15rem;">
+          <i class="fa-solid fa-paste"></i> 第三步：在 Apps Script 貼上兩份代碼存檔
+        </h3>
+        <p>在試算表上方點「擴充功能 ➔ Apps Script」：</p>
+        <ul class="guide-steps">
+          <li><i class="fa-solid fa-file-code"></i> 將第二部分生成的 <code>Code.gs</code> 覆蓋貼上並儲存。</li>
+          <li><i class="fa-solid fa-file-lines"></i> 點左側「+」號新增 HTML 檔案，命名為 <code>index</code>，將第三部分的 <code>index.html</code> 覆蓋貼上並儲存。</li>
+        </ul>
+        <p>接續第四步發布，您的客製化 Web App 就在 5 分鐘內完整誕生了！</p>
+      </div>
+    </div>
+
+    <!-- 步驟 4：正式部署與日常維護 -->
+    <div class="step-card slide">
+      <div class="step-badge"><i class="fa-solid fa-cloud-arrow-up"></i> 正式發布與更新</div>
+      <h2 class="step-title">
+        <i class="fa-solid fa-cloud-arrow-up"></i> 
+        第四步：正式發佈與版本更新 SOP
+      </h2>
+      <div class="step-content">
+        <p>完成了代碼撰寫後，請依循以下黃金法則完成部署：</p>
+        
+        <h3 style="color: var(--accent-cyan); margin: 15px 0 10px;"><i class="fa-solid fa-rocket" style="color: var(--accent-cyan);"></i> 首次發布上線流程</h3>
+        <ul class="guide-steps">
+          <li><i class="fa-solid fa-location-crosshairs"></i> 點選右上角 <strong>「部署」 ➔ 「新增部署作業」</strong>。</li>
+          <li><i class="fa-solid fa-location-crosshairs"></i> 齒輪圖案選擇 <strong>「網頁應用程式」</strong>。</li>
+          <li><i class="fa-solid fa-location-crosshairs"></i> 執行身分選擇 <strong>「我」</strong>；誰可以存取選擇 <strong>「所有人」</strong>。</li>
+          <li><i class="fa-solid fa-location-crosshairs"></i> 點擊 <strong>「部署」</strong> 並核准授權（展開進階 ➔ 前往...）。複製獲得的 <code>/exec</code> 網址！</li>
+        </ul>
+
+        <h3 style="color: var(--accent-pink); margin: 25px 0 10px;"><i class="fa-solid fa-arrows-rotate" style="color: var(--accent-pink);"></i> 日後修改程式碼更新流程（網址永久不變！）</h3>
+        <ul class="guide-steps">
+          <li><i class="fa-solid fa-pen-to-square"></i> 點選右上角 <strong>「部署」 ➔ 「管理部署作業」</strong>（切勿點新增！）。</li>
+          <li><i class="fa-solid fa-pen-to-square"></i> 點擊右側的 <strong><i class="fa-solid fa-pen-to-square"></i>（編輯）</strong> 圖示。</li>
+          <li><i class="fa-solid fa-pen-to-square"></i> 在「版本」下拉選單中，點選 <strong>「新版本 (New version)」</strong>。</li>
+          <li><i class="fa-solid fa-pen-to-square"></i> 點擊 <strong>「部署」</strong> 儲存。原本發出去的網址就會自動更新成最新程式碼！</li>
+        </ul>
+
+        <div class="alert-box" style="background: linear-gradient(90deg, rgba(255, 0, 127, 0.15) 0%, rgba(9, 13, 22, 0.2) 100%); border-left-color: var(--accent-pink);">
+          <i class="fa-solid fa-trophy"></i> <strong>大功告成！</strong><br>
+          您已經完全掌握了 Google Apps Script 網頁開發的核心！無論是開創全新專案，還是將手邊既有的 Google 試算表賦予全新的現代化 Web 生命，都能透過 Gemini Vibe Coding 輕鬆搞定！
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- 頁尾 -->
+  <footer class="site-footer">
+    <div class="fb-link-container">
+      <a href="https://www.facebook.com/happyliyuchilltiger/" target="_blank" rel="noopener noreferrer" class="fb-link">
+        <i class="fa-brands fa-facebook"></i>
+        <span>快樂鯉魚秋老虎</span>
+      </a>
+    </div>
+    <div class="copyright">
+      Copyright &copy; Liyuchiutiger Gongminshen
+    </div>
+  </footer>
+
+  <!-- 吉祥物：Vibecoding ChillGuy -->
+  <div id="mascot" class="mascot-container" title="可任意移動我唷！(點擊可產生宇宙星塵)">
+    <img src="image/LiyuChillGuy.svg" alt="LiyuChillGuy" onerror="handleMascotError(this)">
+  </div>
+
+  <!-- 懸浮全域明暗模式切換按鈕 (方便隨時切換) -->
+  <button id="fixed-theme-btn" class="theme-toggle-floating" title="切換深色模式">
+    <i class="fa-solid fa-moon"></i>
+  </button>
+
+  <!-- 簡報模式控制介面 -->
+  <button id="exit-presentation-btn" title="離開簡報模式 (Esc)"><i class="fa-solid fa-xmark"></i></button>
+  <div id="presentation-controls">
+    <button id="prev-slide-btn"><i class="fa-solid fa-chevron-left"></i> 上一張</button>
+    <span id="slide-counter"></span>
+    <button id="next-slide-btn">下一張 <i class="fa-solid fa-chevron-right"></i></button>
+  </div>
+
+  <!-- 引入 Canvas-Confetti 粒子效果庫 -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+
+  <!-- 核心系統 JavaScript -->
+  <script>
+    const canvas = document.getElementById('tech-canvas');
+    const ctx = canvas.getContext('2d');
+    
+    let width, height;
+    let particles = [];
+    
+    function resizeCanvas() {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    class Particle {
+      constructor() {
+        this.reset();
+      }
+      reset() {
+        this.x = Math.random() * width;
+        this.y = Math.random() * height;
+        this.vx = (Math.random() - 0.5) * 0.3;
+        this.vy = (Math.random() - 0.5) * 0.3;
+        this.radius = Math.random() * 2 + 1;
+        const isDark = document.body.classList.contains('dark-mode');
+        if (isDark) {
+          this.color = Math.random() > 0.5 ? 'rgba(0, 243, 255, 0.2)' : 'rgba(255, 0, 127, 0.2)';
+        } else {
+          this.color = Math.random() > 0.5 ? 'rgba(2, 132, 199, 0.14)' : 'rgba(219, 39, 119, 0.14)';
+        }
+      }
+      update() {
+        this.x += this.vx;
+        this.y += this.vy;
+        if (this.x < 0 || this.x > width || this.y < 0 || this.y > height) {
+          this.reset();
+        }
+      }
+      draw() {
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+        ctx.fillStyle = this.color;
+        ctx.shadowBlur = 10;
+        ctx.shadowColor = this.color;
+        ctx.fill();
+        ctx.shadowBlur = 0; // reset
+      }
+    }
+
+    for (let i = 0; i < 40; i++) {
+      particles.push(new Particle());
+    }
+
+    function animate() {
+      ctx.clearRect(0, 0, width, height);
+      particles.forEach(p => {
+        p.update();
+        p.draw();
+      });
+      requestAnimationFrame(animate);
+    }
+    animate();
+
+    // ==================== 切換綁定路徑 ====================
+    function switchPath(index) {
+      const btns = document.querySelectorAll('.btn-path');
+      const contents = document.querySelectorAll('.path-content');
+      
+      btns.forEach((btn, idx) => {
+        if (idx === index) btn.classList.add('active');
+        else btn.classList.remove('active');
+      });
+
+      contents.forEach((content, idx) => {
+        if (idx === index) content.classList.add('active');
+        else content.classList.remove('active');
+      });
+    }
+
+    // ==================== 一鍵複製指令系統 ====================
+    function copyPrompt(buttonEl, targetId) {
+      const targetEl = document.getElementById(targetId);
+      if (!targetEl) return;
+      
+      // 若元素 display: none，innerText 會為空字串，故優先取 textContent
+      const promptText = (targetEl.innerText && targetEl.innerText.trim().length > 0) 
+        ? targetEl.innerText 
+        : targetEl.textContent.trim();
+      
+      const isCopyAll = buttonEl.classList.contains('btn-copy-all');
+      const isCopyChunk = buttonEl.classList.contains('btn-copy-chunk');
+      const originalHtml = buttonEl.innerHTML;
+      
+      navigator.clipboard.writeText(promptText).then(() => {
+        if (isCopyAll) {
+          buttonEl.innerHTML = '<i class="fa-solid fa-circle-check" style="color: #a3e635;"></i> 已成功複製全部指令！';
+          buttonEl.style.borderColor = '#a3e635';
+          buttonEl.style.boxShadow = '0 0 16px rgba(163, 230, 53, 0.4)';
+        } else if (isCopyChunk) {
+          buttonEl.innerHTML = '<i class="fa-solid fa-check" style="color: #a3e635;"></i> 已複製此段！';
+          buttonEl.style.borderColor = '#a3e635';
+          buttonEl.style.color = '#a3e635';
+          buttonEl.style.boxShadow = '0 0 12px rgba(163, 230, 53, 0.4)';
+        } else {
+          buttonEl.innerHTML = '<i class="fa-solid fa-check" style="color: #a3e635;"></i>';
+          buttonEl.style.borderColor = '#a3e635';
+          buttonEl.style.boxShadow = '0 0 12px rgba(163, 230, 53, 0.4)';
+        }
+        
+        // 2秒後恢復原狀
+        setTimeout(() => {
+          buttonEl.innerHTML = originalHtml;
+          buttonEl.style.borderColor = '';
+          buttonEl.style.color = '';
+          buttonEl.style.boxShadow = '';
+        }, 2000);
+      }).catch(err => {
+        console.error('複製失敗:', err);
+      });
+    }
+
+    // ==================== 吉祥物處理 (拖曳 & 備用圖樣) ====================
+    function handleMascotError(img) {
+      img.style.display = 'none';
+      const container = img.parentElement;
+      container.innerHTML = `
+        <div class="mascot-fallback">
+          <i class="fa-solid fa-fish" style="font-size: 3.6rem; margin-bottom: 8px; color:#00f3ff;"></i>
+          <span style="font-size: 18px; font-weight: 900; letter-spacing: 1px; color:#b026ff;">ChillGuy</span>
+        </div>
+      `;
+    }
+
+    const mascot = document.getElementById('mascot');
+    let isDragging = false;
+    let startX, startY;
+    let initialLeft, initialTop;
+
+    mascot.addEventListener('mousedown', dragStart);
+    document.addEventListener('mousemove', dragMove);
+    document.addEventListener('mouseup', dragEnd);
+
+    mascot.addEventListener('touchstart', dragStart, { passive: false });
+    document.addEventListener('touchmove', dragMove, { passive: false });
+    document.addEventListener('touchend', dragEnd);
+
+    function dragStart(e) {
+      isDragging = true;
+      const clientX = e.type.startsWith('touch') ? e.touches[0].clientX : e.clientX;
+      const clientY = e.type.startsWith('touch') ? e.touches[0].clientY : e.clientY;
+      
+      const rect = mascot.getBoundingClientRect();
+      startX = clientX;
+      startY = clientY;
+      initialLeft = rect.left;
+      initialTop = rect.top;
+      
+      mascot.style.left = `${initialLeft}px`;
+      mascot.style.top = `${initialTop}px`;
+      mascot.style.bottom = 'auto';
+      mascot.style.right = 'auto';
+      mascot.style.position = 'fixed';
+      
+      if (e.type === 'touchstart') e.preventDefault();
+    }
+
+    function dragMove(e) {
+      if (!isDragging) return;
+      const clientX = e.type.startsWith('touch') ? e.touches[0].clientX : e.clientX;
+      const clientY = e.type.startsWith('touch') ? e.touches[0].clientY : e.clientY;
+      
+      const dx = clientX - startX;
+      const dy = clientY - startY;
+      
+      let newLeft = initialLeft + dx;
+      let newTop = initialTop + dy;
+      
+      const rect = mascot.getBoundingClientRect();
+      const maxX = window.innerWidth - rect.width;
+      const maxY = window.innerHeight - rect.height;
+      
+      newLeft = Math.max(0, Math.min(newLeft, maxX));
+      newTop = Math.max(0, Math.min(newTop, maxY));
+      
+      mascot.style.left = `${newLeft}px`;
+      mascot.style.top = `${newTop}px`;
+      
+      if (e.type === 'touchmove') e.preventDefault();
+    }
+
+    function dragEnd() {
+      isDragging = false;
+    }
+
+    // ==================== 吉祥物點擊釋放宇宙星塵效果 ====================
+    if (mascot && typeof confetti === 'function') {
+      const stardustColors = ['#00f3ff', '#ff007f', '#b026ff', '#ffffff', '#ffd700'];
+      let dragDistance = 0;
+      let dragStartPos = { x: 0, y: 0 };
+      
+      mascot.addEventListener('mousedown', (e) => {
+        dragDistance = 0;
+        dragStartPos.x = e.clientX;
+        dragStartPos.y = e.clientY;
+      });
+      
+      mascot.addEventListener('mouseup', (e) => {
+        const dx = e.clientX - dragStartPos.x;
+        const dy = e.clientY - dragStartPos.y;
+        dragDistance = Math.sqrt(dx*dx + dy*dy);
+        
+        // 拖曳距離小於 5 像素，視為純點擊
+        if (dragDistance < 5) {
+          triggerConfetti();
+        }
+      });
+      
+      mascot.addEventListener('touchstart', (e) => {
+        dragDistance = 0;
+        dragStartPos.x = e.touches[0].clientX;
+        dragStartPos.y = e.touches[0].clientY;
+      }, { passive: true });
+      
+      mascot.addEventListener('touchend', (e) => {
+        const touch = e.changedTouches[0];
+        const dx = touch.clientX - dragStartPos.x;
+        const dy = touch.clientY - dragStartPos.y;
+        dragDistance = Math.sqrt(dx*dx + dy*dy);
+        
+        if (dragDistance < 5) {
+          triggerConfetti();
+        }
+      }, { passive: true });
+
+      function triggerConfetti() {
+        const rect = mascot.getBoundingClientRect();
+        const origin = {
+          x: (rect.left + rect.width / 2) / window.innerWidth,
+          y: (rect.top + rect.height / 2) / window.innerHeight
+        };
+        
+        confetti({
+          particleCount: 100,
+          spread: 90,
+          origin: origin,
+          colors: stardustColors,
+          gravity: 0.5,
+          drift: Math.random() - 0.5
+        });
+      }
+    }
+
+    // ==================== 簡報模式核心控制系統 ====================
+    const body = document.body;
+    const toggleBtn = document.getElementById('toggle-mode-btn');
+    const prevBtn = document.getElementById('prev-slide-btn');
+    const nextBtn = document.getElementById('next-slide-btn');
+    const slideCounter = document.getElementById('slide-counter');
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    const exitPresentationBtn = document.getElementById('exit-presentation-btn');
+    let currentSlideIndex = 0;
+    let isPresentationMode = false;
+    let originalScrollPosition = 0;
+
+    function showSlide(index) {
+      slides.forEach((slide) => slide.classList.remove('active'));
+      const currentSlide = slides[index];
+      if (currentSlide) {
+        currentSlide.classList.add('active');
+        currentSlide.scrollTop = 0;
+      }
+      slideCounter.textContent = `第 ${index + 1} / ${slides.length} 頁`;
+      prevBtn.disabled = (index === 0);
+      nextBtn.disabled = (index === slides.length - 1);
+    }
+
+    function enterPresentationMode() {
+      isPresentationMode = true;
+      originalScrollPosition = window.pageYOffset;
+      body.classList.add('presentation-mode');
+      toggleBtn.innerHTML = '<i class="fa-solid fa-graduation-cap"></i> 返回講義模式';
+      currentSlideIndex = 0; 
+      showSlide(currentSlideIndex);
+      window.scrollTo(0, 0);
+    }
+
+    function exitPresentationMode() {
+      isPresentationMode = false;
+      body.classList.remove('presentation-mode');
+      toggleBtn.innerHTML = '<i class="fa-solid fa-display"></i> 切換簡報模式';
+      slides.forEach(slide => slide.classList.remove('active'));
+      window.scrollTo(0, originalScrollPosition);
+    }
+
+    function toggleMode() {
+      isPresentationMode ? exitPresentationMode() : enterPresentationMode();
+    }
+
+    function handleKeydown(e) {
+      if (!isPresentationMode) return;
+      if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') {
+        e.preventDefault();
+        if (currentSlideIndex < slides.length - 1) showSlide(++currentSlideIndex);
+      } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+        e.preventDefault();
+        if (currentSlideIndex > 0) showSlide(--currentSlideIndex);
+      } else if (e.key === 'Escape') {
+        exitPresentationMode();
+      }
+    }
+
+    toggleBtn.addEventListener('click', toggleMode);
+    nextBtn.addEventListener('click', () => { if (currentSlideIndex < slides.length - 1) showSlide(++currentSlideIndex); });
+    prevBtn.addEventListener('click', () => { if (currentSlideIndex > 0) showSlide(--currentSlideIndex); });
+    exitPresentationBtn.addEventListener('click', exitPresentationMode);
+    document.addEventListener('keydown', handleKeydown);
+
+    // ==================== 明暗色彩主題切換系統 (預設明亮模式) ====================
+    const themeToggleBtn = document.getElementById('theme-toggle-btn');
+    const fixedThemeBtn = document.getElementById('fixed-theme-btn');
+    const savedTheme = localStorage.getItem('vibe-gas-theme');
+
+    function applyTheme(isDark) {
+      if (isDark) {
+        document.body.classList.add('dark-mode');
+        if (themeToggleBtn) {
+          themeToggleBtn.innerHTML = '<i class="fa-solid fa-sun"></i> 切換明亮模式';
+        }
+        if (fixedThemeBtn) {
+          fixedThemeBtn.innerHTML = '<i class="fa-solid fa-sun"></i>';
+          fixedThemeBtn.setAttribute('title', '切換為明亮模式');
+        }
+      } else {
+        document.body.classList.remove('dark-mode');
+        if (themeToggleBtn) {
+          themeToggleBtn.innerHTML = '<i class="fa-solid fa-moon"></i> 切換深色模式';
+        }
+        if (fixedThemeBtn) {
+          fixedThemeBtn.innerHTML = '<i class="fa-solid fa-moon"></i>';
+          fixedThemeBtn.setAttribute('title', '切換為深色模式');
+        }
+      }
+      
+      // 動態更新畫布粒子色彩
+      if (typeof particles !== 'undefined' && particles.length > 0) {
+        particles.forEach(p => p.reset());
+      }
+    }
+
+    function toggleTheme() {
+      const isCurrentlyDark = document.body.classList.contains('dark-mode');
+      const newThemeIsDark = !isCurrentlyDark;
+      applyTheme(newThemeIsDark);
+      localStorage.setItem('vibe-gas-theme', newThemeIsDark ? 'dark' : 'light');
+    }
+
+    if (themeToggleBtn) themeToggleBtn.addEventListener('click', toggleTheme);
+    if (fixedThemeBtn) fixedThemeBtn.addEventListener('click', toggleTheme);
+
+    // 系統預設為明亮模式 (Light Mode 預設明)，若使用者已存深色偏好則套用深色
+    if (savedTheme === 'dark') {
+      applyTheme(true);
+    } else {
+      applyTheme(false);
+    }
+  </script>
+</body>
+</html>

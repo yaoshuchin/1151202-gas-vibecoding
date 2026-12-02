@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="X-Content-Type-Options" content="nosniff">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>Vibecoding 實戰教學整合平台｜AI 協作 × Google Apps Script</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-base: #070b19;
+      --bg-surface: rgba(15, 23, 42, 0.88);
+      --bg-elevated: rgba(30, 41, 59, 0.85);
+      --border-subtle: rgba(148, 163, 184, 0.22);
+      --border-glow: rgba(56, 189, 248, 0.45);
+      --accent-cyan: #38bdf8;
+      --accent-indigo: #818cf8;
+      --accent-emerald: #34d399;
+      --accent-rose: #fb7185;
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --topbar-height: 60px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      font-family: 'Noto Sans TC', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      overflow: hidden;
+    }
+
+    /* --- Gate Overlay --- */
+    .gate-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(56, 189, 248, 0.16), transparent 45%),
+        radial-gradient(circle at 80% 80%, rgba(129, 140, 248, 0.18), transparent 45%),
+        var(--bg-base);
+    }
+
+    .gate-screen.hidden {
+      display: none;
+    }
+
+    .gate-card {
+      width: 100%;
+      max-width: 420px;
+      padding: 36px 32px;
+      border-radius: 20px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(56, 189, 248, 0.12);
+      backdrop-filter: blur(16px);
+      text-align: center;
+    }
+
+    .gate-card.shake {
+      animation: shake 0.36s ease-in-out;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-6px); }
+      80% { transform: translateX(6px); }
+    }
+
+    .gate-icon {
+      width: 56px;
+      height: 56px;
+      margin: 0 auto 18px;
+      border-radius: 16px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(129, 140, 248, 0.2));
+      border: 1px solid var(--border-glow);
+      color: var(--accent-cyan);
+    }
+
+    .gate-title {
+      margin: 0 0 8px;
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .gate-subtitle {
+      margin: 0 0 24px;
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    .input-group {
+      position: relative;
+      margin-bottom: 14px;
+    }
+
+    .gate-input {
+      width: 100%;
+      padding: 13px 44px 13px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border-subtle);
+      background: rgba(15, 23, 42, 0.95);
+      color: var(--text-primary);
+      font-size: 1rem;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .gate-input:focus {
+      border-color: var(--accent-cyan);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18);
+    }
+
+    .toggle-visibility {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: var(--text-secondary);
+      cursor: pointer;
+      padding: 6px;
+      display: grid;
+      place-items: center;
+      border-radius: 8px;
+    }
+
+    .toggle-visibility:hover {
+      color: var(--text-primary);
+      background: rgba(148, 163, 184, 0.12);
+    }
+
+    .gate-btn {
+      width: 100%;
+      padding: 13px 18px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #0284c7, #6366f1);
+      color: #ffffff;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s, filter 0.2s;
+    }
+
+    .gate-btn:hover:not(:disabled) {
+      filter: brightness(1.1);
+      transform: translateY(-1px);
+    }
+
+    .gate-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .gate-error {
+      min-height: 22px;
+      margin: 12px 0 4px;
+      font-size: 0.86rem;
+      color: var(--accent-rose);
+    }
+
+    .gate-note {
+      margin: 8px 0 0;
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+    }
+
+    /* --- Main App Shell --- */
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100dvh;
+    }
+
+    .app-shell.hidden {
+      display: none;
+    }
+
+    .topbar {
+      height: var(--topbar-height);
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 0 18px;
+      background: rgba(10, 15, 32, 0.96);
+      border-bottom: 1px solid var(--border-subtle);
+      backdrop-filter: blur(12px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 0.98rem;
+      white-space: nowrap;
+    }
+
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent-cyan), var(--accent-indigo));
+      box-shadow: 0 0 10px var(--accent-cyan);
+    }
+
+    .tablist {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px;
+      border-radius: 12px;
+      background: rgba(30, 41, 59, 0.72);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .tab-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.2s, color 0.2s, box-shadow 0.2s;
+      white-space: nowrap;
+    }
+
+    .tab-btn:hover {
+      color: var(--text-primary);
+    }
+
+    .tab-btn[aria-selected="true"] {
+      background: linear-gradient(135deg, rgba(2, 132, 199, 0.9), rgba(99, 102, 241, 0.9));
+      color: #ffffff;
+      box-shadow: 0 2px 10px rgba(56, 189, 248, 0.28);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(52, 211, 153, 0.14);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      color: var(--accent-emerald);
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent-emerald);
+    }
+
+    .lock-btn {
+      appearance: none;
+      border: 1px solid var(--border-subtle);
+      background: rgba(30, 41, 59, 0.75);
+      color: var(--text-primary);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.2s, border-color 0.2s;
+    }
+
+    .lock-btn:hover {
+      background: rgba(51, 65, 85, 0.9);
+      border-color: var(--border-glow);
+    }
+
+    .stage {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      overflow: hidden;
+      background: var(--bg-base);
+    }
+
+    .tab-frame {
+      display: none;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      background: #ffffff;
+    }
+
+    .tab-frame.active {
+      display: block;
+    }
+
+    @media (max-width: 860px) {
+      .topbar {
+        height: auto;
+        flex-wrap: wrap;
+        padding: 10px 12px;
+        gap: 8px;
+      }
+      .brand {
+        font-size: 0.9rem;
+      }
+      .tablist {
+        order: 3;
+        width: 100%;
+      }
+      .tab-btn {
+        flex: 1;
+        text-align: center;
+        padding: 8px 8px;
+        font-size: 0.82rem;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 存取驗證畫面 -->
+  <section id="gateScreen" class="gate-screen" aria-label="存取驗證">
+    <div id="gateCard" class="gate-card">
+      <div class="gate-icon" aria-hidden="true">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+        </svg>
+      </div>
+      <h1 class="gate-title">Vibecoding 實戰教學整合平台</h1>
+      <p class="gate-subtitle">整合 AI 協作網站上架與 Google Apps Script 實戰教學系統</p>
+
+      <form id="gateForm" autocomplete="off">
+        <div class="input-group">
+          <input
+            id="passwordInput"
+            class="gate-input"
+            type="password"
+            placeholder="請輸入存取密碼"
+            aria-label="請輸入存取密碼"
+            autocomplete="current-password"
+            required
+          >
+          <button
+            id="toggleVisibilityBtn"
+            class="toggle-visibility"
+            type="button"
+            aria-label="顯示或隱藏密碼"
+            title="顯示或隱藏密碼"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+              <circle cx="12" cy="12" r="3"></circle>
+            </svg>
+          </button>
+        </div>
+        <button id="submitBtn" class="gate-btn" type="submit">驗證進入</button>
+      </form>
+
+      <p id="gateError" class="gate-error" role="alert" aria-live="polite"></p>
+      <p class="gate-note">請向管理員或承辦人員洽詢密碼</p>
+    </div>
+  </section>
+
+  <!-- 主系統分頁介面 -->
+  <div id="appShell" class="app-shell hidden">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>Vibecoding 實戰教學整合平台</span>
+      </div>
+
+      <nav class="tablist" role="tablist" aria-label="教學模組切換">
+        <button
+          id="tab-shen"
+          class="tab-btn"
+          role="tab"
+          type="button"
+          aria-selected="true"
+          aria-controls="frame-shen"
+          data-tab="shen"
+        >
+          神教學：AI 協作與網站上架
+        </button>
+        <button
+          id="tab-gas"
+          class="tab-btn"
+          role="tab"
+          type="button"
+          aria-selected="false"
+          aria-controls="frame-gas"
+          data-tab="gas"
+        >
+          神轉化：GAS 網站上架實戰
+        </button>
+      </nav>
+
+      <div class="topbar-actions">
+        <span class="status-badge" aria-label="驗證狀態">
+          <span class="status-dot" aria-hidden="true"></span>
+          已驗證
+        </span>
+        <button id="lockBtn" class="lock-btn" type="button">鎖定</button>
+      </div>
+    </header>
+
+    <main class="stage">
+      <iframe
+        id="frame-shen"
+        class="tab-frame active"
+        title="Vibecoding神教學：從 AI 協作到網站上架實戰"
+        data-src="vibecoding-shen/index.html"
+      ></iframe>
+      <iframe
+        id="frame-gas"
+        class="tab-frame"
+        title="Vibecoding神轉化：Google Apps Script網站上架實戰教學系統"
+        data-src="vibecoding-gas/index.html"
+      ></iframe>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const TARGET_DIGEST = '5cae49b1fea5b5b969cdc931b8338968940c92309aa2339360cdd5c77be4a4ff';
+      const SESSION_KEY = 'vc_portal_verified';
+      const TAB_STORAGE_KEY = 'vc_portal_active_tab';
+      const MAX_ATTEMPTS = 5;
+      const COOLDOWN_MS = 10000;
+
+      const gateScreen = document.getElementById('gateScreen');
+      const gateCard = document.getElementById('gateCard');
+      const gateForm = document.getElementById('gateForm');
+      const passwordInput = document.getElementById('passwordInput');
+      const toggleVisibilityBtn = document.getElementById('toggleVisibilityBtn');
+      const submitBtn = document.getElementById('submitBtn');
+      const gateError = document.getElementById('gateError');
+      const appShell = document.getElementById('appShell');
+      const lockBtn = document.getElementById('lockBtn');
+      const tabButtons = document.querySelectorAll('.tab-btn');
+      const frames = {
+        shen: document.getElementById('frame-shen'),
+        gas: document.getElementById('frame-gas')
+      };
+
+      let failedAttempts = 0;
+      let lockedUntil = 0;
+
+      // Pure-JS SHA-256 fallback when crypto.subtle is unavailable (e.g. non-HTTPS file://)
+      function sha256Fallback(ascii) {
+        function rightRotate(value, amount) {
+          return (value >>> amount) | (value << (32 - amount));
+        }
+        const mathPow = Math.pow;
+        const maxWord = mathPow(2, 32);
+        const lengthProperty = 'length';
+        let i, j;
+        let result = '';
+        const words = [];
+        const asciiBitLength = ascii[lengthProperty] * 8;
+        let hash = (sha256Fallback.h = sha256Fallback.h || []);
+        const k = (sha256Fallback.k = sha256Fallback.k || []);
+        let primeCounter = k[lengthProperty];
+        const isComposite = {};
+
+        for (let candidate = 2; primeCounter < 64; candidate++) {
+          if (!isComposite[candidate]) {
+            for (i = 0; i < 313; i += candidate) isComposite[i] = candidate;
+            hash[primeCounter] = (mathPow(candidate, 0.5) * maxWord) | 0;
+            k[primeCounter++] = (mathPow(candidate, 1 / 3) * maxWord) | 0;
+          }
+        }
+
+        ascii += '\x80';
+        while ((ascii[lengthProperty] % 64) - 56) ascii += '\x00';
+        for (i = 0; i < ascii[lengthProperty]; i++) {
+          j = ascii.charCodeAt(i);
+          if (j >> 8) return '';
+          words[i >> 2] |= j << (((3 - i) % 4) * 8);
+        }
+        words[words[lengthProperty]] = (asciiBitLength / maxWord) | 0;
+        words[words[lengthProperty]] = asciiBitLength;
+
+        for (j = 0; j < words[lengthProperty]; ) {
+          const w = words.slice(j, (j += 16));
+          const oldHash = hash;
+          hash = hash.slice(0, 8);
+
+          for (i = 0; i < 64; i++) {
+            const w15 = w[i - 15], w2 = w[i - 2];
+            const a = hash[0], e = hash[4];
+            const temp1 =
+              hash[7] +
+              (rightRotate(e, 6) ^ rightRotate(e, 11) ^ rightRotate(e, 25)) +
+              ((e & hash[5]) ^ (~e & hash[6])) +
+              k[i] +
+              (w[i] =
+                i < 16
+                  ? w[i]
+                  : (w[i - 16] +
+                      (rightRotate(w15, 7) ^ rightRotate(w15, 18) ^ (w15 >>> 3)) +
+                      w[i - 7] +
+                      (rightRotate(w2, 17) ^ rightRotate(w2, 19) ^ (w2 >>> 10))) |
+                    0);
+            const temp2 =
+              (rightRotate(a, 2) ^ rightRotate(a, 13) ^ rightRotate(a, 22)) +
+              ((a & hash[1]) ^ (a & hash[2]) ^ (hash[1] & hash[2]));
+            hash = [(temp1 + temp2) | 0].concat(hash);
+            hash[4] = (hash[4] + temp1) | 0;
+          }
+          for (i = 0; i < 8; i++) hash[i] = (hash[i] + oldHash[i]) | 0;
+        }
+
+        for (i = 0; i < 8; i++) {
+          for (j = 3; j + 1; j--) {
+            const b = (hash[i] >> (j * 8)) & 255;
+            result += (b < 16 ? 0 : '') + b.toString(16);
+          }
+        }
+        return result;
+      }
+
+      async function digestSha256(text) {
+        if (window.crypto && window.crypto.subtle) {
+          const encoded = new TextEncoder().encode(text);
+          const buffer = await window.crypto.subtle.digest('SHA-256', encoded);
+          return Array.from(new Uint8Array(buffer))
+            .map((b) => b.toString(16).padStart(2, '0'))
+            .join('');
+        }
+        return sha256Fallback(unescape(encodeURIComponent(text)));
+      }
+
+      function switchTab(tabKey) {
+        const key = frames[tabKey] ? tabKey : 'shen';
+        tabButtons.forEach((btn) => {
+          const isSelected = btn.dataset.tab === key;
+          btn.setAttribute('aria-selected', String(isSelected));
+        });
+
+        Object.entries(frames).forEach(([name, frame]) => {
+          const isActive = name === key;
+          frame.classList.toggle('active', isActive);
+          if (isActive && !frame.getAttribute('src')) {
+            frame.setAttribute('src', frame.dataset.src);
+          }
+        });
+
+        sessionStorage.setItem(TAB_STORAGE_KEY, key);
+        if (location.hash !== '#' + key) {
+          history.replaceState(null, '', '#' + key);
+        }
+      }
+
+      function unlockApp() {
+        gateScreen.classList.add('hidden');
+        appShell.classList.remove('hidden');
+        gateError.textContent = '';
+        passwordInput.value = '';
+        failedAttempts = 0;
+
+        const hashTab = location.hash.replace('#', '');
+        const savedTab = sessionStorage.getItem(TAB_STORAGE_KEY);
+        const initialTab = frames[hashTab] ? hashTab : (frames[savedTab] ? savedTab : 'shen');
+        switchTab(initialTab);
+      }
+
+      function lockApp() {
+        sessionStorage.removeItem(SESSION_KEY);
+        Object.values(frames).forEach((frame) => {
+          frame.removeAttribute('src');
+        });
+        appShell.classList.add('hidden');
+        gateScreen.classList.remove('hidden');
+        passwordInput.focus();
+      }
+
+      toggleVisibilityBtn.addEventListener('click', () => {
+        const isPassword = passwordInput.type === 'password';
+        passwordInput.type = isPassword ? 'text' : 'password';
+      });
+
+      gateForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const now = Date.now();
+        if (now < lockedUntil) {
+          const remain = Math.ceil((lockedUntil - now) / 1000);
+          gateError.textContent = `嘗試次數過多，請於 ${remain} 秒後再試`;
+          return;
+        }
+
+        const value = passwordInput.value.trim();
+        if (!value) return;
+
+        submitBtn.disabled = true;
+        try {
+          const digest = await digestSha256(value);
+          if (digest === TARGET_DIGEST) {
+            sessionStorage.setItem(SESSION_KEY, '1');
+            unlockApp();
+          } else {
+            failedAttempts += 1;
+            gateCard.classList.remove('shake');
+            void gateCard.offsetWidth;
+            gateCard.classList.add('shake');
+
+            if (failedAttempts >= MAX_ATTEMPTS) {
+              lockedUntil = Date.now() + COOLDOWN_MS;
+              failedAttempts = 0;
+              gateError.textContent = '嘗試次數過多，請稍候 10 秒再試';
+            } else {
+              gateError.textContent = '密碼驗證失敗，請重新輸入';
+            }
+            passwordInput.select();
+          }
+        } finally {
+          submitBtn.disabled = false;
+        }
+      });
+
+      tabButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          switchTab(btn.dataset.tab);
+        });
+      });
+
+      lockBtn.addEventListener('click', lockApp);
+
+      window.addEventListener('hashchange', () => {
+        if (sessionStorage.getItem(SESSION_KEY) === '1') {
+          const hashTab = location.hash.replace('#', '');
+          if (frames[hashTab]) {
+            switchTab(hashTab);
+          }
+        }
+      });
+
+      if (sessionStorage.getItem(SESSION_KEY) === '1') {
+        unlockApp();
+      } else {
+        passwordInput.focus();
+      }
+    })();
+  </script>
+</body>
+</html>
